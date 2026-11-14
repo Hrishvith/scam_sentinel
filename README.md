@@ -127,7 +127,7 @@ flowchart LR
 
 - **Speakerphone listener** (`/`, public): put a real call on speaker next to a second device; it listens
   through its microphone and warns out loud during the call. Free public sessions are limited to 2 minutes,
-  one start per network every 90 seconds and about 16 minutes a day in total.
+  one start per network every 10 seconds and about 1 hour 50 minutes a day in total.
 - **Protected two-phone call** (private, needs the key): the call itself runs through the server, which
   listens to the caller only and warns the receiver. Optional **OTP guard** and **family guardian** phone.
 - **Practice** (`/practice`): an 8-question quiz drawn from 16 lines each round, plus "Check a call" (typed

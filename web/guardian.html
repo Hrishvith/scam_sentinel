@@ -44,14 +44,16 @@
   #alarm .type { font-size:24px; font-weight:800; background:rgba(0,0,0,.25); border-radius:14px; padding:10px; }
   #alarm .said { font-size:16px; background:rgba(0,0,0,.2); border-radius:14px; padding:12px; text-align:left; }
   #alarm a.btn, #alarm button { background:#fff; color:#a3161b; }
+  #heard .line { font-size:16px; padding:8px 0; border-top:1px solid var(--line); animation:pop .25s ease-out; }
+  #heard .line:first-child { border-top:0; }
 </style>
 <link rel="stylesheet" href="/theme.css">
 </head>
 <body data-ask-lang="no">
 <main>
-  <header><img src="/icons/icon-192.png" alt=""><b>Scam Sentinel</b><span class="pill">Prototype · simulated calls</span></header>
+  <header><img src="/icons/icon-192.png" alt=""><b>Scam Sentinel</b><span class="pill" id="pill">Prototype · simulated calls</span></header>
   <h1>👪 Family guardian</h1>
-  <p class="sub">Prototype · this phone rings if someone in your family gets a likely scam call on the Scam Sentinel line · simulated calls only</p>
+  <p class="sub" id="lead">Prototype · this phone rings if someone in your family gets a likely scam call on the Scam Sentinel line · simulated calls only</p>
 
   <section id="setup" class="card">
     <p>Keep this page open. You will be alerted the moment a call to your family member looks like a scam.</p>
@@ -67,7 +69,12 @@
       <div class="light"><div id="dot" class="dot"></div><span id="status">Connecting…</span></div>
       <p class="note" id="sub"></p>
     </div>
+    <div id="pretend" class="card hidden">
+      <p class="note" style="margin:0 0 6px">🎭 Demo · what the caller is saying to your family member (re-enacted)</p>
+      <div id="heard"></div>
+    </div>
     <div id="events"></div>
+    <button id="again" class="go hidden">🔁 Try the demo again</button>
   </section>
 </main>
 
@@ -95,6 +102,7 @@ $("num").value = stored("sentinel-guardian-number");
 $("practice").href = `/practice?key=${encodeURIComponent(key)}`; $("scams").href = `/scams?key=${encodeURIComponent(key)}`;
 if (key) $("manifest").href = `/manifest.webmanifest?app=guardian&key=${encodeURIComponent(key)}`;   // installable as its own app
 
+const phone = () => ($("num") ? $("num").value.trim() : "");   // the demo has no number box
 function setStatus(text, color, sub) { $("status").textContent = text; $("dot").style.background = color; $("sub").textContent = sub || ""; }
 function add(cls, html) { const d = document.createElement("div"); d.className = "e " + cls; d.innerHTML = html; $("events").prepend(d); }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -144,7 +152,7 @@ function onAlert(m) {
   const said = (m.caller_said || []).map((t) => "“" + esc(t) + "”").join("<br>");
   $("asaid").innerHTML = said ? "<b>The caller said:</b><br>" + said : "";
   $("asaid").classList.toggle("hidden", !said);
-  const num = $("num").value.trim();
+  const num = phone();
   $("callback").classList.toggle("hidden", !num);
   if (num) $("callback").href = "tel:" + num.replace(/[^0-9+]/g, "");
   $("alarm").classList.add("show");
@@ -152,7 +160,7 @@ function onAlert(m) {
 }
 
 function afterSteps(m) {
-  const num = $("num").value.trim().replace(/[^0-9+]/g, "");
+  const num = phone().replace(/[^0-9+]/g, "");
   add("high", `<b>What to do now · ${esc(m.scam_label)}</b><br>Call them and ask: <i>did you share an OTP, PIN or bank details, or send money?</i>` +
     `<br><br><b>If yes:</b> call <a href="tel:1930" style="color:#fff">1930</a> together right away (the first hour matters, the money can sometimes be stopped), ` +
     `call their bank to block the card and UPI, then file at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" style="color:#fff">cybercrime.gov.in</a>.` +
@@ -162,8 +170,11 @@ function afterSteps(m) {
 
 function connect() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/guardian?key=${encodeURIComponent(key)}`);
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+  ws.onclose = () => { setStatus("Reconnecting…", "#5f6d6a"); setTimeout(connect, 2000); };
+}
+
+function handle(m) {
     if (m.type === "call" && m.state === "connected") {
       setStatus("On a call · protected", "var(--good)", `Language: ${LANGS[m.lang] || m.lang}${m.guard ? " · OTP guard on" : ""}`);
       add("info", `📞 ${now()} · A call started. Scam Sentinel is listening for scam tricks.`);
@@ -182,11 +193,55 @@ function connect() {
     } else if (m.type === "protection" && m.state !== "on") add("info", `⚠️ ${now()} · Scam Sentinel stopped listening to this call (connection problem). Consider calling them to check.`);
     else if (m.type === "unmuted") add("info", `🔊 ${now()} · They chose to let the caller hear them again.`);
     else if (m.type === "done" && m.level === "high") add("info", `Call summary: likely scam, ${Math.round(m.seconds)} s. Consider reporting it at 1930 / cybercrime.gov.in.`);
-  };
-  ws.onclose = () => { setStatus("Reconnecting…", "#5f6d6a"); setTimeout(connect, 2000); };
 }
 
-if (!key) { $("setup").innerHTML = "<p>This link is missing its key. Scan the guardian QR code again.</p>"; }
+// ---- demo: /guardian?demo=1 plays a re-enacted call through the same handler, with no key and no live call ----
+const demo = !key && new URLSearchParams(location.search).get("demo") === "1";
+let demoLang = "en-IN", demoTimers = [];
+async function demoStart() {
+  demoTimers.forEach(clearTimeout); demoTimers = []; stopRing(); $("alarm").classList.remove("show");
+  $("events").innerHTML = ""; $("again").classList.add("hidden"); $("heard").innerHTML = ""; risky = null;
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+  await ctx.resume();
+  $("setup").classList.add("hidden"); $("watching").classList.remove("hidden"); $("pretend").classList.remove("hidden");
+  setStatus("Waiting for the demo call…", "#5f6d6a", "");
+  let data;
+  try { data = await (await fetch(`/api/guardian-demo?lang=${demoLang}`)).json(); }
+  catch (_) { setStatus("Could not load the demo. Check the connection and try again.", "var(--warn)"); $("again").classList.remove("hidden"); return; }
+  const last = data.events[data.events.length - 1].at;
+  for (const ev of data.events) {
+    demoTimers.push(setTimeout(() => {
+      if (ev.caller) {
+        const p = document.createElement("div"); p.className = "line"; p.textContent = "“" + ev.caller + "”"; $("heard").append(p);
+      } else handle(ev.msg);
+    }, ev.at * 1000));
+  }
+  demoTimers.push(setTimeout(() => $("again").classList.remove("hidden"), last * 1000 + 500));
+}
+
+if (demo) {
+  document.title = "Family guardian · demo";
+  $("pill").textContent = "Demo · pretend call";
+  $("lead").textContent = "See what a family member's phone shows when someone in the family gets a scam call. " +
+    "This is a re-enacted call: nobody is called and nothing is recorded.";
+  $("setup").innerHTML = `
+    <p>Tap Start. A fake police officer "calls" your family member, and this phone rings when Scam Sentinel spots
+       the scam. Turn the sound up.</p>
+    <p id="dlang" style="font-weight:700"></p>
+    <button id="dstart" class="go">▶️ Start the demo call</button>
+    <p class="note">The caller's lines are scored by the same detector the live calls use. On a real call, this page
+       opens from a private family link and the alarm comes from the call itself.</p>`;
+  const NAMES = { "kn-IN": "ಕನ್ನಡ (Kannada)", "hi-IN": "हिन्दी (Hindi)", "en-IN": "English" };
+  const pickFromSite = () => {                   // the language chosen in the site's language bar above
+    const l = (window.Sentinel && Sentinel.getLang && Sentinel.getLang()) || "en";
+    demoLang = { kn: "kn-IN", hi: "hi-IN" }[l] || "en-IN";
+    $("dlang").textContent = `🗣️ The pretend call is in ${NAMES[demoLang]}. Change it with the language buttons above.`;
+  };
+  pickFromSite();
+  window.addEventListener("sentinel-lang", pickFromSite);
+  $("dstart").onclick = demoStart;
+  $("again").onclick = () => { $("watching").classList.add("hidden"); $("setup").classList.remove("hidden"); };
+} else if (!key) { $("setup").innerHTML = "<p>This link is missing its key. Scan the guardian QR code again.</p>"; }
 </script>
 </body>
 </html>

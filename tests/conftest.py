@@ -22,3 +22,13 @@ def isolated_budget(tmp_path, monkeypatch):
     monkeypatch.setenv("GNANI_LEDGER", str(ledger))
     monkeypatch.delenv("GNANI_CALIBRATION", raising=False)
     return SimpleNamespace(rates=rates, ledger=ledger)
+
+
+@pytest.fixture(autouse=True)
+def no_shipped_voices(request, tmp_path, monkeypatch):
+    """Tests with a fake Gnani must see their fake audio, not the warnings shipped in voice_cache/
+    (only test_warning_audio.py checks those)."""
+    if request.module.__name__.endswith("test_warning_audio"):
+        return
+    import gnani_client
+    monkeypatch.setattr(gnani_client, "SHIPPED_VOICES", tmp_path / "no_shipped_voices")

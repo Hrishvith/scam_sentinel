@@ -46,6 +46,8 @@ _load_dotenv()
 BASE_URL = os.getenv("GNANI_BASE_URL", "https://api.vachana.ai")
 STT_PATH = "/stt/v3"
 TTS_PATH = "/api/v1/tts/inference"
+# Read-only voice clips committed with the code (a host like Render wipes .cache on every restart)
+SHIPPED_VOICES = Path(__file__).resolve().parent / "voice_cache"
 VC_EMBED_PATH = "/api/v1/tts/voice-clone/embeddings"
 VC_MODEL = "vachana-vc-v1"
 MAX_STT_SECONDS = 60  # REST limit; ideal <= 30
@@ -213,6 +215,10 @@ class GnaniClient:
             if not self.offline:
                 self.budget.record("tts", len(text), cache_hit=True, **log)
             return fix_wav_sizes(cache.read_bytes())
+        shipped = SHIPPED_VOICES / cache.name           # the spoken warnings ship with the app (make_warning_audio.py)
+        if self.use_cache and shipped.exists():
+            self.stats["cache_hits"] += 1
+            return fix_wav_sizes(shipped.read_bytes())
 
         if self.offline:
             raise CacheMiss("tts", len(text))

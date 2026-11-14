@@ -102,13 +102,13 @@ def test_public_quota_reserves_settles_and_resets_each_day():
     assert not PublicQuota(0, 120, 0.007).enabled
 
 
-def test_one_network_waits_a_minute_and_a_half_between_public_sessions():
+def test_one_network_waits_ten_seconds_between_public_sessions():
     now = [1_800_000_000.0]
     q = PublicQuota(daily_credits=7.0, max_seconds=120, rate=0.0073, clock=lambda: now[0])
     assert q.reserve("1.1.1.1")[1] is None
-    now[0] += 60
-    assert q.reserve("1.1.1.1")[1].startswith("Please wait about 30 seconds")
-    now[0] += 30
+    now[0] += 4
+    assert q.reserve("1.1.1.1")[1].startswith("Please wait about 6 seconds")
+    now[0] += 6
     assert q.reserve("1.1.1.1")[1] is None
 
 
@@ -157,7 +157,7 @@ def test_a_connection_lost_during_start_up_frees_the_line_and_the_credits(tmp_pa
         await receive_until(ws, "waiting")
         ws._response.connection.transport.abort()                     # tab killed or network lost: no goodbye
         await asyncio.sleep(1.0)
-        assert quota.left() == 5.0                                    # nothing was streamed, nothing is charged
+        assert quota.left() >= 4.99                                   # at most a moment of listening is charged
         monkeypatch.setattr(phone_relay.AlertPlayer, "prepare", real_prepare)
         next_visitor = await http.ws_connect("/ws/call?role=listener&lang=en-IN")
         seen, _ = await receive_until(next_visitor, "connected")      # not "Someone is already connected"
@@ -293,6 +293,51 @@ def test_every_page_has_security_headers_and_private_pages_stay_out_of_search(tm
         home = await (await http.get("/")).text()
         assert '<meta name="description"' in home and 'property="og:title"' in home
         assert 'content="noindex' in await (await http.get("/operator")).text()
+    run(body, tmp_path)
+
+
+def test_guardian_demo_needs_no_key_and_rings_in_every_language(tmp_path):
+    """Judges can try the family alarm: a re-enacted call scored by the real detector. No live call, no Gnani."""
+    async def body(http, fake, _):
+        for lang in ("kn-IN", "hi-IN", "en-IN"):
+            data = await (await http.get(f"/api/guardian-demo?lang={lang}")).json()
+            msgs = [e["msg"] for e in data["events"] if "msg" in e]
+            alerts = [m for m in msgs if m["type"] == "alert"]
+            assert msgs[0] == {"type": "call", "state": "connected", "lang": lang, "guard": True}, lang
+            assert [a["level"] for a in alerts] == ["medium", "high"], lang          # builds up, then rings
+            high = alerts[-1]
+            assert high["scam_label"] and high["tip"] and high["reasons"] and high["caller_said"], lang
+            assert any("police" in r for r in high["reasons"]), lang
+            assert msgs[-1] == {"type": "call", "state": "ended"}, lang
+            times = [e["at"] for e in data["events"]]
+            assert times == sorted(times), lang
+        odd = await (await http.get("/api/guardian-demo?lang=xx")).json()
+        assert odd["lang"] == "en-IN"
+        page = await (await http.get("/guardian?demo=1")).text()
+        assert "/api/guardian-demo" in page and "Start the demo call" in page
+        assert 'href="/guardian?demo=1"' in await (await http.get("/")).text()    # linked from the home page
+        assert (await http.get("/ws/guardian")).status == 403                     # the real family link still needs the key
+        assert fake.connections == []
+    run(body, tmp_path)
+
+
+def test_listening_starts_before_the_spoken_warnings_are_ready(tmp_path, monkeypatch):
+    """A fresh server (Render wipes its cache on every restart) once waited ~25 s for Timbre before listening."""
+    real_prepare = phone_relay.AlertPlayer.prepare
+
+    def slow_prepare(self):
+        time.sleep(1.5)                                               # Gnani Timbre making the warnings
+        return real_prepare(self)
+
+    monkeypatch.setattr(phone_relay.AlertPlayer, "prepare", slow_prepare)
+    async def body(http, fake, _):
+        ws = await http.ws_connect(f"/ws/call?role=listener&lang=en-IN&key={KEY}")
+        t0 = time.monotonic()
+        await receive_until(ws, "connected")
+        assert time.monotonic() - t0 < 1.0                            # listening at once, not after the warnings
+        seen, _ = await receive_until(ws, "warnings")                  # and the warnings follow when ready
+        assert set(seen[-1]["audio"]) >= {"medium", "high"}
+        await ws.close()
     run(body, tmp_path)
 
 

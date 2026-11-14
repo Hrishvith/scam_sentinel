@@ -51,7 +51,7 @@ from budget import Budget, load_rates
 from detector import Detection, detect_rules
 from family_voice import load_profile
 from gnani_client import BudgetExceeded, GnaniClient
-from live import FRAME_BYTES, SESSIONS_DIR, WS_URL, AlertPlayer, LiveEvent, LiveSession
+from live import FRAME_BYTES, SESSIONS_DIR, WS_URL, AlertPlayer, LiveEvent, LiveSession, RiskTracker
 from otp_guard import ARMING_TACTICS, DigitWatch, GuardSession, spoken_digits
 
 HERE = Path(__file__).resolve().parent
@@ -103,6 +103,47 @@ async def security_headers(request: web.Request, handler):
     return resp
 
 
+# Family guardian demo (/guardian?demo=1): a re-enacted fake-police call, one line every few seconds, the same
+# script in each language (based on docs/real_voice_guide.md, S2). Each line is scored by the real detector as it
+# "arrives".
+DEMO_CALL = {
+    "en-IN": ["Hello, this is the cyber crime inspector speaking.",
+              "Drugs were found in a parcel in your name and there is an arrest warrant against you.",
+              "Do not tell anyone about this call.",
+              "Transfer your money to a safe account now."],
+    "hi-IN": ["मैं साइबर क्राइम इंस्पेक्टर बोल रहा हूँ।",
+              "आपके नाम के पार्सल में ड्रग्स मिले हैं, आपके खिलाफ अरेस्ट वारंट है।",
+              "किसी को मत बताइए।",
+              "अभी सुरक्षित खाते में पैसे भेजिए।"],
+    "kn-IN": ["ನಾನು ಸೈಬರ್ ಕ್ರೈಮ್ ಇನ್ಸ್ಪೆಕ್ಟರ್.",
+              "ನಿಮ್ಮ ಹೆಸರಿನ ಪಾರ್ಸೆಲ್‌ನಲ್ಲಿ ಡ್ರಗ್ಸ್ ಸಿಕ್ಕಿದೆ, ನಿಮ್ಮ ಮೇಲೆ ಅರೆಸ್ಟ್ ವಾರೆಂಟ್ ಇದೆ.",
+              "ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.",
+              "ಈಗಲೇ ಸುರಕ್ಷಿತ ಖಾತೆಗೆ ಹಣ ಕಳುಹಿಸಿ."],
+}
+DEMO_GAP = 4.0                    # seconds between the caller's lines in the demo
+
+
+def guardian_demo_events(lang: str) -> dict:
+    """The messages a guardian's phone gets during the demo call, built exactly as forward() builds them."""
+    tracker, said = RiskTracker(), []
+    events = [{"at": 0.0, "msg": {"type": "call", "state": "connected", "lang": lang, "guard": True}}]
+    for i, line in enumerate(DEMO_CALL[lang]):
+        at = DEMO_GAP * (i + 1)
+        said = (said + [line])[-3:]
+        events.append({"at": at, "caller": line})
+        level = tracker.add(line, at)
+        if level:
+            det = tracker.det
+            events.append({"at": at + 0.8, "msg": {
+                "type": "alert", "level": level, "at": at, "lang": lang, "scam_type": det.scam_type,
+                "scam_label": scam_label("en-IN", det.scam_type),
+                "reasons": top_reasons("en-IN", Detection(tactics={t: [] for t in det.tactics})),
+                "tip": scam_tip("en-IN", det.scam_type), "caller_said": list(said)}})
+    end = DEMO_GAP * (len(DEMO_CALL[lang]) + 2)
+    events.append({"at": end, "msg": {"type": "call", "state": "ended"}})
+    return {"lang": lang, "events": events}
+
+
 class PublicQuota:
     """Public demo (no key): only the one-device speakerphone listener, within a daily credit limit.
 
@@ -111,7 +152,7 @@ class PublicQuota:
     with the seconds actually streamed. The count lives in memory: a restart (deploy, or the free host waking up)
     starts a fresh day's count, so keep the service awake (an uptime pinger) for the limit to hold."""
 
-    def __init__(self, daily_credits: float, max_seconds: float, rate: float, per_ip_seconds: float = 90.0,
+    def __init__(self, daily_credits: float, max_seconds: float, rate: float, per_ip_seconds: float = 10.0,
                  clock=time.time):
         self.daily, self.max_seconds, self.rate, self.per_ip = daily_credits, max_seconds, rate, per_ip_seconds
         self.clock, self.day, self.used, self.last_start = clock, None, 0.0, {}
@@ -174,6 +215,7 @@ class Call:
         self.sids: dict[str, str] = {}             # role -> browser id, so a reopened page can take its line back
         self.last_audio = 0.0                      # when a phone last sent audio (a frozen tab sends none)
         self.watchdog: asyncio.Task | None = None
+        self.warn_task: asyncio.Task | None = None  # sends the spoken warnings once they are ready
 
     def protected(self) -> web.WebSocketResponse | None:
         """The phone that gets the warnings: the receiver, or the speakerphone listener."""
@@ -225,6 +267,7 @@ class Relay:
         app.router.add_get("/ws/call", self.call_ws)
         app.router.add_get("/ws/ops", self.ops_ws)
         app.router.add_get("/ws/guardian", self.guardian_ws)
+        app.router.add_get("/api/guardian-demo", self.guardian_demo)
         return app
 
     def page(self, name: str, content_type: str = "text/html"):
@@ -287,6 +330,12 @@ class Relay:
                                   "scam_label": scam_label(lang, det.scam_type) if det.tactics else None,
                                   "tip": scam_tip(lang, det.scam_type) if det.level != "low" else None,
                                   "tricks": tricks(lang, det.tactics)})
+
+    async def guardian_demo(self, request: web.Request) -> web.Response:
+        """Family guardian demo: a pretend call, scored line by line by the real detector, with the exact messages a
+        guardian's phone would get. Open without a key: no live call, no Gnani call, nothing saved."""
+        lang = request.query.get("lang", "en-IN")
+        return web.json_response(guardian_demo_events(lang if lang in DEMO_CALL else "en-IN"))
 
     async def info(self, request: web.Request) -> web.Response:
         if not self.authorised(request):
@@ -385,21 +434,14 @@ class Relay:
         call.session = session
         player = AlertPlayer(self.client, call.lang, session, family=self.family if call.use_family else None,
                              guard=call.use_guard)
-        problems = await asyncio.to_thread(player.prepare)   # cached after the first call: instant
-        warnings = {lvl: base64.b64encode(a).decode() for lvl, a in player.audio.items()}
+        # Listening starts at once; the spoken warnings are prepared alongside. They ship with the app
+        # (voice_cache/), so this is instant; anything not shipped (a new wording, the family voice) is made by
+        # Gnani Timbre meanwhile, long before a scam can build up. Until then an alert is shown, not spoken.
+        prepared = asyncio.create_task(asyncio.to_thread(player.prepare))
         for role, ws in call.peers.items():
             await ws.send_json({"type": "connected", "role": role, "lang": call.lang,
                                 "max_seconds": limit, "guard": call.use_guard,
                                 "guardians": len(self.guardians)})
-        receiver = call.protected()
-        if receiver is not None:
-            await receiver.send_json({"type": "warnings", "audio": warnings, "helpline": HELPLINE})
-        for p in problems:
-            await self.broadcast_ops({"type": "info", "message": p})
-        state = {"type": "call", "state": "connected", "lang": call.lang, "guard": call.use_guard,
-                 "family": self.family["name"] if player.family_used else None}
-        await self.broadcast_ops(state)
-        await self.broadcast(self.guardians, state)
         call.task = asyncio.create_task(self.listen(call, session, call.caller_audio))
         call.last_audio = time.monotonic()
         call.watchdog = asyncio.create_task(self.watch(call, limit))
@@ -414,6 +456,24 @@ class Relay:
                                  pace=self.pace, armed=lambda: bool(session.tracker.det.tactics.keys() & ARMING_TACTICS),
                                  **self.session_opts)
             call.guard_task = asyncio.create_task(self.listen(call, guard, call.receiver_audio, main=False))
+        call.warn_task = asyncio.create_task(self.send_warnings(call, player, prepared))   # start() must not wait:
+        # the caller loop only starts reading the phones' audio once it returns
+
+    async def send_warnings(self, call: Call, player: AlertPlayer, prepared: asyncio.Task) -> None:
+        try:
+            problems = await prepared
+        except Exception as exc:                       # never fatal: the alert is still shown on screen
+            problems = [f"Spoken warnings unavailable ({exc!r}); showing text only."]
+        if call.ended:
+            return
+        warnings = {lvl: base64.b64encode(a).decode() for lvl, a in player.audio.items()}
+        await self.safe_send(call.protected(), {"type": "warnings", "audio": warnings, "helpline": HELPLINE})
+        for p in problems:
+            await self.broadcast_ops({"type": "info", "message": p})
+        state = {"type": "call", "state": "connected", "lang": call.lang, "guard": call.use_guard,
+                 "family": self.family["name"] if player.family_used else None}
+        await self.broadcast_ops(state)
+        await self.broadcast(self.guardians, state)
 
     async def listen(self, call: Call, session: LiveSession, source: asyncio.Queue, main: bool = True) -> None:
         summary = None
@@ -699,10 +759,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--prewarm", action="store_true",
                     help="synthesize every warning (3 languages, standard + family) now, so calls start instantly")
     ap.add_argument("--tunnel", action="store_true", help="public https link via cloudflared (for phones)")
-    # on Render (which sets RENDER=true) the public demo is on at 7 credits a day unless PUBLIC_LIVE_CREDITS says
-    # otherwise; on the laptop it is off unless asked for
+    # on Render (which sets RENDER=true) the public demo is on at 50 credits a day (about 1 h 54 min) unless
+    # PUBLIC_LIVE_CREDITS says otherwise; on the laptop it is off unless asked for
     ap.add_argument("--public-credits", type=float,
-                    default=float(os.getenv("PUBLIC_LIVE_CREDITS", "7" if os.getenv("RENDER") else "0")),
+                    default=float(os.getenv("PUBLIC_LIVE_CREDITS", "50" if os.getenv("RENDER") else "0")),
                     help="daily credits for the public (no-key) speakerphone demo; 0 = off")
     ap.add_argument("--public-seconds", type=float, default=float(os.getenv("PUBLIC_LIVE_SECONDS", "120")),
                     help="longest public demo session")
