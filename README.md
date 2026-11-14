@@ -1,9 +1,15 @@
 # Scam Sentinel 🛡️
 
-**A voice scam-call shield for Indian languages.** It listens to a phone call as it happens, spots scam
-tactics building up (fake police or bank officials, arrest threats, "tell me the OTP", "install
-AnyDesk"), and **speaks a calm warning in the listener's language** (Kannada, Hindi, English or
-Hinglish) before the money is gone.
+**A voice scam-call shield for Indian languages: Kannada, Hindi and English, treated equally.** It listens to
+a phone call as it happens, spots scam tactics building up (fake police or bank officials, arrest threats,
+"tell me the OTP", "install AnyDesk"), and **speaks a calm warning in the listener's language** (Kannada, Hindi
+or English, and code-mixed Hinglish and Kanglish) before the money is gone.
+
+**Impact, as measured:** in every scam test so far the "Likely scam" warning played **while the call was still
+going on**: in the noise benchmark a median 15.6 s into the call (about two-thirds of the way through, typically
+as the caller asks for the OTP or money), and live on the deployed site at 21-27 s. Normal calls and bank or
+police caution calls stay quiet in all current tests (one blind set found three "never share your UPI PIN"
+false alarms; that bug is fixed).
 
 Built on **Gnani AI**: Prisma speech-to-text (REST and realtime) to listen, Timbre text-to-speech to warn.
 Entry for the Great Indian AI Internship Challenge (#GnaniAI #GreatIndianAIInternshipChallenge).
@@ -16,15 +22,39 @@ Entry for the Great Indian AI Internship Challenge (#GnaniAI #GreatIndianAIInter
 > **All demo calls and benchmark audio are simulated**: scripts written for this project, spoken by
 > Gnani Timbre voices. No real calls, phone numbers, account numbers or people appear anywhere.
 
+## Three languages, treated equally
+
+Phone scams reach people in every Indian language (₹22,845 crore lost in 2024), and the people who most need a
+warning during a call are often older people who think in their own language, not in English. So Kannada,
+Hindi and English get the same app: every spoken warning, tip, Practice line and its spoken explanation, Real
+scams story and re-enacted call exists in all three, and you pick the language with one tap. The detector is
+tuned to how Gnani Prisma really writes each one:
+
+- **Kannada:** acronyms letter by letter ("ಒ ಟಿ ಪಿ"), English words in Kannada script ("ಗೂಗಲ್ ಪೇ", "ಎನಿಡೆಸ್ಕ್"),
+  every "don't" form (ಹೇಳಬೇಡಿ, ಕೊಡಬೇಡಿ, ಕಳುಹಿಸಬೇಡಿ) and Kanglish ("otp heli").
+- **Hindi:** "मत बताइए / न बताएं" safety advice, English words in Devanagari ("फोनपे", "क्विक सपोर्ट"), a real
+  mishearing ("शेयर मार्ट" for "share mat") and Hinglish ("paise bhejo", "otp batao").
+- **English:** Indian English as recognised on a call: no punctuation, amounts in digits, "read me the code".
+
+Tested equally, through the live site's checker (all test lines): English 55/55 scam lines flagged and 61/61
+everyday or caution lines quiet; Hindi/Hinglish 46/46 and 38/38; Kannada/Kanglish 46/46 and 38/38. Real-voice
+tests and native-speaker review for each language: [`docs/real_voice_guide.md`](docs/real_voice_guide.md),
+[`docs/review_checklist.md`](docs/review_checklist.md).
+
 ## Results at a glance
 
-**Live, mid-call** (Prisma realtime STT; measured from the start of the call audio to the warning, so speech
-recognition delay is included):
+**Live on the deployed site** (10 Nov 2026, public speakerphone demo, a simulated call played into the device's
+microphone; times from the start of the session, so page start and speech recognition delay are included):
 
-| Test | Medium warning | High warning |
+| Call on speaker | What the screen did | Spoken warning |
 |---|---|---|
-| Simulated Kannada "KYC expired" scam call (19 s) | at 12.2 s ("your account will be blocked today") | at 19.7 s (OTP request), before the call ends |
-| Developer reading a scam script into the laptop mic (English) | | at 22.3 s, while still speaking |
+| English arrest scam | "Suspicious" at 16 s, "Likely scam" at 26 s, hang-up banner | played (English) |
+| Hindi arrest scam | "Likely scam" at 27 s, hang-up banner | played (हिन्दी) |
+| Kannada "KYC expired" scam | "Likely scam" at 21 s, hang-up banner | played (ಕನ್ನಡ) |
+| Kannada "never share your OTP" bank caution | stayed at "No warning signs" | none, as intended |
+
+Earlier, through Prisma realtime directly: a simulated Kannada "KYC expired" call (19 s) got the medium warning
+at 12.2 s and the high warning at 19.7 s, as the caller asked for the OTP, before the call ended.
 
 **Noise benchmark**: 20 synthetic call scripts (8 scam, 12 normal incl. bank awareness messages and
 delivery-OTP calls) in 4 languages, each played at 3 noise levels through the full app path: 60 runs of the
@@ -44,8 +74,8 @@ cleared. Details: [`results/benchmark.md`](results/benchmark.md).
 Kannada/Kanglish, written the way speech recognition returns them (no punctuation, digits for amounts). All are
 now flagged or quiet as they should be, also piece by piece as live speech. **Honest numbers:** each new set,
 before the rules were changed for it, scored lower: 18/24, 10/16, 15/32 and 4/12 scams flagged (normal calls
-were quiet in every set). So expect wording nobody has tried yet to be missed sometimes; caution calls have
-stayed quiet throughout.
+were quiet in every set except one, which had 3 false alarms from a "UPI PIN" bug, since fixed). So expect
+wording nobody has tried yet to be missed sometimes.
 
 **Real speech, live** (10 Nov 2026, Prisma realtime, 17 simulated recordings in English, Hindi, Hinglish and
 Kannada): all 7 scam calls reached "Likely scam" during the call (first warning at 11-18 s), and all 10 normal
@@ -161,7 +191,7 @@ Command line:
 .\.venv\Scripts\python.exe family_voice.py enroll --name "Your name" --i-am-the-speaker
 .\.venv\Scripts\python.exe live.py --lang kn-IN --family-voice    # high warning in that voice (labelled)
 .\.venv\Scripts\python.exe family_voice.py delete               # remove the recording, profile, clones
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test   # 599 offline tests, no credits
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test   # 602 offline tests, no credits
 .\.venv\Scripts\python.exe phone_relay.py           # the website on http://localhost:8765 (needs GNANI_API_KEY for calls)
 ```
 

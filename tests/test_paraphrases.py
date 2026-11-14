@@ -85,3 +85,26 @@ def test_the_reworded_otp_request_is_named_as_one():
     det = detect_rules(SCAMS[0])
     assert det.level == "high" and "otp_request" in det.tactics
     assert det.scam_type == "otp_theft"                    # not "fake prize": the advice must fit the trick
+
+
+def _guide_lines():
+    """The lines docs/real_voice_guide.md asks real speakers of each language to read aloud."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parents[1] / "docs" / "real_voice_guide.md").read_text(encoding="utf-8")
+    return dict(re.findall(r"- \*\*([A-Z]{2}-[SC]\d) \([^)]*\):\*\* (.+)", text))
+
+
+def test_the_read_aloud_guide_lines_behave_as_the_guide_says():
+    lines = _guide_lines()
+    assert set(lines) == {f"{lang}-{k}" for lang in ("KN", "HI", "EN") for k in ("S1", "S2", "S3", "S4", "C1", "C2")}
+    for lang in ("KN", "HI", "EN"):
+        for k in ("S1", "S2", "S3"):
+            assert detect_rules(lines[f"{lang}-{k}"]).level == "high", (lang, k)
+        assert detect_rules(lines[f"{lang}-S4"]).level != "low", lang       # at least "suspicious"
+        for k in ("C1", "C2"):
+            text = lines[f"{lang}-{k}"]
+            assert detect_rules(text).level == "low", (lang, k)
+            tracker = RiskTracker()
+            for i, piece in enumerate(re.split(r"(?<=[.,:।])\s+", text)):
+                tracker.add(piece, float(i))
+            assert tracker.first_at == {}, (lang, k)                    # read with natural pauses: stays quiet
