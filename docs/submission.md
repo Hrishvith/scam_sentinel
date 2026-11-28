@@ -1,55 +1,90 @@
-# Submission text (Great Indian AI Internship Challenge)
+# Submission text (Scaler × Wispr Flow: India Runs on Voice, Round 2)
 
-Copy each section into the form. Replace the `[brackets]`. Build details can be edited until the final
-submission (deadline 11:59 PM IST, 10 Nov 2026).
+Copy each section into the form. Replace the `[brackets]`. Submit **once**, by **30 Nov 2026, 11:59 pm**.
+Before clicking Submit: the repo is public, the GitHub Actions run is green (it runs `docker compose up` with no
+keys), and the YouTube video is unlisted or public and at most 3:00.
 
 ## Project name
-Scam Sentinel: a live voice scam-call shield for Indian languages
+Scam Sentinel: a voice-first scam-call shield for Kannada, Hindi and English
+
+## Theme
+**Everyday access for all.** Older and first-time phone users get protection that needs no typing, tapping or
+reading: they hear the warning, during the call, in their own language (Kannada, Hindi or English).
+
+## One line
+It listens to a phone call as it happens and, when the caller starts using scam tricks, says out loud in the
+listener's own language: "This looks like a scam. Don't share the OTP. Cut the call and dial 1930."
 
 ## Problem
-Phone scams ("digital arrest", fake KYC, courier/customs, electricity disconnection) talk victims into
-sharing an OTP, installing a remote-control app or transferring money, under time pressure and often in
-the victim's own language. By the time a family member hears about it, the money is gone. Existing
-protection (caller-ID spam labels, awareness messages) does not help **during** the call, and rarely in
-Kannada or other regional languages.
+Phone scams ("digital arrest", fake KYC, courier drugs, electricity or SIM cut-off, prize, job and loan fees,
+"read me the code we sent") talk people into sharing an OTP, installing a remote-control app or sending money,
+under time pressure and often in their own language. Indians lost ₹22,845 crore to cyber fraud in 2024. Today's
+protection is something you type, tap or read: spam labels, SMS warnings, an online complaint form. None of it
+helps **during** the call, and little of it works in Kannada or Hindi. The people most at risk, older people who
+think in their own language, are the least likely to read a warning on a screen mid-call.
 
-## What it does
-Scam Sentinel listens to a call in real time (Gnani Prisma realtime STT), tracks scam tactics as they
-build up (authority, threat, urgency, secrecy, OTP/PIN, payment, remote access, lure), and the moment
-the cumulative risk crosses *medium* and then *high* it speaks a calm warning in the listener's language
-(Gnani Timbre TTS) with the 1930 helpline, optionally in a family member's own cloned voice. It understands Kannada, Hindi, English and code-mixed
-Hinglish, including the way Prisma actually writes them ("ಒ ಟಿ ಪಿ", "any desk", "share maadbedi"), and it
-does not panic at normal calls that mention an OTP (bank awareness messages, delivery hand-overs).
+## Solution: voice in, voice out
+- **Input is voice:** the call itself. The person does not type or tap anything during the call; one tap starts
+  listening (phone on speaker next to a second device, or the call routed through the protected line).
+- **Live understanding:** Gnani Prisma realtime speech-to-text in `kn-IN`, `hi-IN` and `en-IN` (including
+  Kanglish and Hinglish). A detector tracks ten scam tactics adding up over the call (authority, threat,
+  urgency, secrecy, OTP or PIN request, payment, remote access or links, lure, family emergency).
+- **Output is voice:** when the risk crosses *medium* and then *high*, a calm spoken warning in the listener's
+  language (Gnani Timbre), with the 1930 helpline read out digit by digit. Optionally the final warning is in a
+  family member's own (consented, labelled) cloned voice.
+- **OTP guard:** if the person starts reading out digits after the caller asked for an OTP or money, the phone
+  says "Stop! Don't say the numbers".
+- **Family alarm:** a family member's phone rings when a call turns into a likely scam, names the kind of scam
+  and offers to call them.
+- **Practice and Real scams:** a spoken quiz and real reported cases in all three languages, so people learn
+  the patterns before a real call.
+- Normal calls, and bank or police "never share your OTP" caution calls, stay quiet.
 
-## Intended users
-Elderly and first-time smartphone users, and their families; people who take calls mainly in Kannada,
-Hindi or a regional language; and, as a next step, banks and telecom providers who could run it as an
-opt-in, on-call safety layer.
+## Users
+- Older people and first-time smartphone users who take calls mainly in Kannada, Hindi or English, and their
+  families.
+- Next: banks, telecom operators and police cyber cells, who could offer it as an opt-in on-call safety layer.
 
-## Gnani models / APIs used
-- **Prisma speech-to-text, realtime WebSocket** (`wss://api.vachana.ai/stt/v3/stream`): live mode;
-  `kn-IN`, `hi-IN`, `en-IN` (Hinglish); 8/16 kHz; word boosting (`x-bias-list`) on scam keywords.
-- **Prisma speech-to-text, REST** (`/stt/v3`): uploaded calls and the benchmark; verbatim + `bias_list`.
-- **Timbre text-to-speech** (`/api/v1/tts/inference`): spoken warnings with v3.0 voice Chetana (fallback
-  v2.5), and the simulated test calls with v2.5 voices (Kavin, Saanvi, Deepak, Nalini, Pranav, Kaveri, Poorvi).
-- **Voice cloning** (`/api/v1/tts/voice-clone/embeddings` + model `vachana-vc-v1`): optional "family
-  voice" high-risk warning in an AI clone of a family member's own voice (the developer's own voice in the
-  demo, with consent, labelled on screen). Verified in Kannada and English.
-- Evon (open weights) is supported as an optional second opinion but was not used in the results.
+## Results (all test audio simulated; no real calls or personal data)
+- **Live on the deployed site** (speakerphone demo): "Likely scam" during the call at 26 s (English), 27 s
+  (Hindi) and 21 s (Kannada), each with a spoken warning in that language; a Kannada bank caution call stayed
+  quiet. Listening starts in about 2 s.
+- **Noise benchmark** (20 scripts × 3 noise levels, full app path): scams flagged 8/8, 8/8 and 7/8 at 47, 13 and
+  5 dB SNR; normal calls with a false alert 0/12 at every level.
+- **Wider phrasing check:** 137 scam lines and 115 everyday or caution lines across the three languages, all
+  flagged or quiet as they should be. 612 offline tests run on every push.
 
-## Results
-- Live: on a simulated Kannada scam call, medium warning at 12.2 s and high warning at 19.7 s, before the
-  OTP was given; on a live microphone test (English), high warning at 22.3 s while the "scammer" was speaking.
-- Noise benchmark (20 simulated calls, 4 languages, 3 noise levels, full app path): scams flagged
-  100% / 100% / 88% at 47 / 13 / 5 dB SNR; normal calls with a false alert 0% / 8% / 8%. Every miss is
-  published with its transcript in `results/benchmark.md`.
-- All test audio is simulated (Timbre voices); no real calls or personal data.
+## What it depends on (third-party), with cost and availability risks
+| Dependency | Used for | Cost (measured) | Risk and fallback |
+|---|---|---|---|
+| Gnani Prisma STT, realtime | Listening during the call | ≈0.44 credits per minute | Outage or price change: the phone shows "Protection paused", never a false "safe"; budget guard and usage ledger cap spend |
+| Gnani Timbre TTS | Spoken warnings | ≈0.5 credits per warning | Warnings are pre-made and shipped with the code, so they play instantly and still work if TTS is down |
+| Gnani voice cloning | Optional family-voice warning | ≈ same as TTS; enrolment ~free | Optional; falls back to the standard voice |
+| Hosting (Render free tier) | Public website | Free now; paid tier for production | Free tier sleeps (about 1 minute to wake); `docker compose up` runs anywhere |
+| Internet connection | Streaming speech to Gnani | User's data plan | No connection means no live listening; the phone says so |
+| Phone platform | Hearing the call | — | An app on the same phone cannot hear a normal call (tested on OnePlus and Samsung), so it uses speaker mode next to a second device, or the call routed through the protected line; long term: a telecom or OS partnership |
+| Evon (optional) | Second opinion on a full call | Self-hosted GPU | Off by default; can only raise the level |
+
+## Go-to-market plan
+[Edit to your plan. Suggested:]
+1. **Now to 3 months: family pilot.** Free web app and Android listener; 20–50 families in Karnataka with an
+   older parent; measure warnings that came in time, false alarms, and whether they hung up.
+2. **3 to 6 months: community partners.** Senior-citizen groups, NGOs and police cyber cells run Practice
+   sessions and set up the family alarm; native-speaker review of every Kannada and Hindi line.
+3. **6 to 12 months: banks and telecom operators.** Offer it as an opt-in on-call safety layer (the network
+   already carries the audio, which removes the second-device step); B2B pricing per protected user.
+4. **Free for individuals**, always: Practice, Real scams and the family alarm. Paid by partners.
+
+## Built with Wispr Flow
+[Describe honestly how you used Wispr Flow, e.g. which prompts, specs, README sections or pitch text you
+dictated.]
 
 ## Contribution
-[Solo: "Built by [Your Name], solo: design, implementation, testing, benchmark and demo."]
-[Team of two: "[Name 1]: ...; [Name 2]: ..."]
+[Solo: "Built by Hrishvith, solo: design, implementation, testing, benchmark and demo."]
 
 ## Links
-- Demo video post (LinkedIn): [link]
-- Demo video post (X): [link]
-- Code: [repo link]
+- Code (public): https://github.com/Hrishvith/scam_sentinel
+- Run it: `docker compose up`, then http://localhost:8765 (no key needed to start)
+- YouTube demo (≤ 3:00, unlisted or public): [YouTube link — not Google Drive or Vimeo]
+- Pitch deck (PDF, ≤ 30 pages, ≤ 10 MB, text not images): [upload]
+- Live link (optional): https://scam-sentinel-npzc.onrender.com

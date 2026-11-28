@@ -13,6 +13,7 @@ false alarms; that bug is fixed).
 
 Built on **Gnani AI**: Prisma speech-to-text (REST and realtime) to listen, Timbre text-to-speech to warn.
 Voice-first: the input is the call itself, spoken; the warnings come back spoken, so nothing has to be typed or read.
+Built for Scaler × Wispr Flow "India Runs on Voice", theme **Everyday access for all**.
 
 **Try it in one command (no key needed):**
 
