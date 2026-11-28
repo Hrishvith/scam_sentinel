@@ -50,7 +50,8 @@ from alerts import GUARD_WARNINGS, HELPLINE, lang_key, scam_label, scam_tip, top
 from budget import Budget, load_rates
 from detector import Detection, detect_rules
 from family_voice import load_profile
-from gnani_client import BudgetExceeded, GnaniClient
+import report as voice_report
+from gnani_client import BudgetExceeded, GnaniClient, GnaniError, wav_duration_seconds
 from live import FRAME_BYTES, SESSIONS_DIR, WS_URL, AlertPlayer, LiveEvent, LiveSession, RiskTracker
 from otp_guard import ARMING_TACTICS, DigitWatch, GuardSession, spoken_digits
 
@@ -88,7 +89,7 @@ SECURITY_HEADERS = {
     "Strict-Transport-Security": "max-age=31536000",
     "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
 }
-PUBLIC_PAGES = ["/", "/practice", "/scams"]
+PUBLIC_PAGES = ["/", "/practice", "/scams", "/report"]
 KEY_NOT_SET = "Gnani API key not set: live listening is off. Add GNANI_API_KEY to .env and restart."
 
 
@@ -191,6 +192,30 @@ class PublicQuota:
         self.used = max(0.0, self.used - reserved + min(seconds, self.max_seconds) * self.rate)
 
 
+class ReportQuota:
+    """Report a scam by voice: each spoken answer is one short Prisma REST call. Open to everyone (a victim has no
+    private link), so the speech recognised per day is capped, and one network waits a moment between answers."""
+
+    MAX_ANSWER_SECONDS = 30.0
+
+    def __init__(self, daily_seconds: float, per_ip_seconds: float = 2.0, clock=time.time):
+        self.daily, self.per_ip, self.clock = daily_seconds, per_ip_seconds, clock
+        self.day, self.used, self.last = None, 0.0, {}
+
+    def take(self, ip: str, seconds: float) -> str | None:
+        """None if this answer may be transcribed (and counts it), else why not."""
+        day = time.strftime("%Y-%m-%d", time.gmtime(self.clock() + 5.5 * 3600))
+        if day != self.day:
+            self.day, self.used, self.last = day, 0.0, {}
+        if self.used + seconds > self.daily:
+            return "Today's free voice time is used up. Please type your answer instead."
+        if self.clock() - self.last.get(ip, -1e9) < self.per_ip:
+            return "Please wait a moment and try again."
+        self.used += seconds
+        self.last[ip] = self.clock()
+        return None
+
+
 class Call:
     """The one call the relay carries at a time (one call = bounded credit spend)."""
 
@@ -229,7 +254,8 @@ class Relay:
     def __init__(self, api_key: str | None, *, key: str, lang: str = "kn-IN", max_seconds: float = 300.0,
                  family: dict | None = None, gnani_url: str = WS_URL, client: GnaniClient | None = None,
                  save_dir: Path | None = SESSIONS_DIR, public_url: str | None = None, pace: bool = True,
-                 guard: bool = True, public: PublicQuota | None = None, **session_opts):
+                 guard: bool = True, public: PublicQuota | None = None, report_quota: ReportQuota | None = None,
+                 **session_opts):
         self.api_key, self.key, self.lang, self.max_seconds = api_key, key, lang, max_seconds
         self.guard = guard                         # offer the OTP guard on the protected phone
         self.family, self.gnani_url, self.save_dir, self.pace = family, gnani_url, save_dir, pace
@@ -237,6 +263,7 @@ class Relay:
         self.client = client or (GnaniClient(api_key) if api_key else None)
         self.public_url = public_url
         self.public = public or PublicQuota(0, 0, 0)   # off unless configured
+        self.report_quota = report_quota or ReportQuota(daily_seconds=900)
         self.session_opts = session_opts           # e.g. faster flush timings in tests
         self.call = Call()
         self.ops: set[web.WebSocketResponse] = set()
@@ -255,6 +282,10 @@ class Relay:
         app.router.add_get("/practice.json", self.page("practice.json", "application/json"))
         app.router.add_get("/scams", self.page("scams.html"))
         app.router.add_get("/scams.json", self.page("scams.json", "application/json"))
+        app.router.add_get("/report", self.page("report.html"))
+        app.router.add_get("/api/report/info", self.report_info)
+        app.router.add_post("/api/report/step", self.report_step)
+        app.router.add_post("/api/report/listen", self.report_listen)
         app.router.add_post("/api/check", self.check)
         app.router.add_get("/pcm-worklet.js", self.page("pcm-worklet.js", "application/javascript"))
         app.router.add_get("/common.js", self.page("common.js", "application/javascript"))
@@ -280,7 +311,7 @@ class Relay:
 
     async def robots(self, request: web.Request) -> web.Response:
         """Search engines may list the public learning pages, never the private call / family / operator pages."""
-        lines = ["User-agent: *", "Allow: /$", "Allow: /practice", "Allow: /scams",
+        lines = ["User-agent: *", "Allow: /$", "Allow: /practice", "Allow: /scams", "Allow: /report",
                  "Disallow: /operator", "Disallow: /guardian", "Disallow: /info", "Disallow: /ws/", "Disallow: /*?",
                  f"Sitemap: {self.base_url(request)}/sitemap.xml"]
         return web.Response(text="\n".join(lines) + "\n", content_type="text/plain")
@@ -332,6 +363,44 @@ class Relay:
                                   "scam_label": scam_label(lang, det.scam_type) if det.tactics else None,
                                   "tip": scam_tip(lang, det.scam_type) if det.level != "low" else None,
                                   "tricks": tricks(lang, det.tactics)})
+
+    # ---- report a scam by voice ----------------------------------------------------------------
+    async def report_info(self, request: web.Request) -> web.Response:
+        """Can answers be spoken here (a Gnani key is set), or only typed? Plus the questions, for the page."""
+        return web.json_response({"voice": self.gnani_ready, "key_not_set": None if self.gnani_ready else KEY_NOT_SET,
+                                  "questions": voice_report.QUESTIONS, "fields": list(voice_report.FIELDS),
+                                  "max_seconds": ReportQuota.MAX_ANSWER_SECONDS})
+
+    async def report_step(self, request: web.Request) -> web.Response:
+        """One answer (typed, or already transcribed) in, the updated complaint and the next question out.
+        Free: no Gnani call. Stateless: the page sends the report back each time; nothing is stored here."""
+        try:
+            body = await request.json()
+        except (ValueError, UnicodeDecodeError):
+            raise web.HTTPBadRequest(text="send JSON: {text, asked, lang, report}")
+        report = body.get("report") if isinstance(body.get("report"), dict) else None
+        out = voice_report.step(report, str(body.get("text", ""))[:600], str(body.get("asked") or "") or None,
+                                str(body.get("lang", "en-IN")))
+        return web.json_response(out)
+
+    async def report_listen(self, request: web.Request) -> web.Response:
+        """A spoken answer (16 kHz mono WAV, at most 30 s) -> text, with Gnani Prisma (digits written as numerals)."""
+        if not self.gnani_ready:
+            return web.json_response({"error": KEY_NOT_SET, "key": False}, status=503)
+        lang = request.query.get("lang", "en-IN")
+        lang = lang if lang in LANGS else "en-IN"
+        audio = await request.read()
+        seconds = wav_duration_seconds(audio) if len(audio) <= 2_000_000 else None
+        if not seconds or seconds > ReportQuota.MAX_ANSWER_SECONDS + 0.5:
+            raise web.HTTPBadRequest(text="send a WAV of at most 30 seconds")
+        why = self.report_quota.take(self.client_ip(request), seconds)
+        if why:
+            return web.json_response({"error": why}, status=429)
+        try:
+            text = await asyncio.to_thread(self.client.transcribe, audio, lang, filename="answer.wav", itn=True)
+        except (GnaniError, BudgetExceeded) as exc:
+            return web.json_response({"error": f"Speech recognition failed: {exc}. Please type instead."}, status=502)
+        return web.json_response({"text": text})
 
     async def guardian_demo(self, request: web.Request) -> web.Response:
         """Family guardian demo: a pretend call, scored line by line by the real detector, with the exact messages a
@@ -806,7 +875,8 @@ def main(argv: list[str] | None = None) -> None:
     rate = load_rates().get("stt_stream_credits_per_audio_second") or 0.0073
     quota = PublicQuota(args.public_credits, min(args.public_seconds, args.max_seconds), rate)
     relay = Relay(api_key, key=key, lang=args.lang, max_seconds=args.max_seconds, family=family, public_url=public,
-                  guard=not args.no_guard, public=quota)
+                  guard=not args.no_guard, public=quota,
+                  report_quota=ReportQuota(float(os.getenv("REPORT_DAILY_SECONDS", "900"))))
     if quota.enabled:
         print(f"Public speakerphone demo: up to {quota.daily:g} credits a day (~{quota.daily / rate / 60:.0f} min), "
               f"{quota.max_seconds:g} s per session")

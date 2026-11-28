@@ -12,6 +12,7 @@ from pathlib import Path
 from alerts import FAMILY_WARNINGS, GUARD_WARNINGS, SCAM_TIPS, T
 from corpus import CALLS
 from make_practice_audio import OPENING
+from report import LABELS as REPORT_LABELS, QUESTIONS as REPORT_QUESTIONS
 from tactics import ASK_PHRASES, DELIVERY_PHRASES, SAFETY_PHRASES, SCAM_TYPES, TACTICS
 
 HERE = Path(__file__).resolve().parent
@@ -64,6 +65,9 @@ def section(lang: str) -> list[str]:
         if call["lang"] == lang:
             out.append(f"- [ ] `{call['id']}`")
             out += [f"  - {WHO[who]}: {text}" for who, text in call["lines"]]
+    out += ["", "### 9. Report a scam by voice: spoken questions and complaint labels (`report.py`)", ""]
+    out += [f"- [ ] **{q}** (spoken): {text}" for q, text in REPORT_QUESTIONS[lang].items()]
+    out += [f"- [ ] **{k}** (label): {text}" for k, text in REPORT_LABELS[lang].items()]
     return out + [""]
 
 

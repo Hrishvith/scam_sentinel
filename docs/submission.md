@@ -36,6 +36,10 @@ think in their own language, are the least likely to read a warning on a screen 
   says "Stop! Don't say the numbers".
 - **Family alarm:** a family member's phone rings when a call turns into a likely scam, names the kind of scam
   and offers to call them.
+- **Report a scam by voice (new in Round 2):** if money is already gone, the person does not have to type the
+  long cyber crime complaint form. They answer a few spoken questions in their language; the app picks out the
+  scammer's number, the amount, how it was paid, when, and the kind of scam, asks only for what is missing, reads
+  the complaint back, and gives "Call 1930" and "Open cybercrime.gov.in" with the text ready to paste.
 - **Practice and Real scams:** a spoken quiz and real reported cases in all three languages, so people learn
   the patterns before a real call.
 - Normal calls, and bank or police "never share your OTP" caution calls, stay quiet.
@@ -52,7 +56,7 @@ think in their own language, are the least likely to read a warning on a screen 
 - **Noise benchmark** (20 scripts × 3 noise levels, full app path): scams flagged 8/8, 8/8 and 7/8 at 47, 13 and
   5 dB SNR; normal calls with a false alert 0/12 at every level.
 - **Wider phrasing check:** 137 scam lines and 115 everyday or caution lines across the three languages, all
-  flagged or quiet as they should be. 612 offline tests run on every push.
+  flagged or quiet as they should be. 648 offline tests run on every push.
 
 ## What it depends on (third-party), with cost and availability risks
 | Dependency | Used for | Cost (measured) | Risk and fallback |

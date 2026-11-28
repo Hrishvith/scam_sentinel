@@ -17,7 +17,7 @@
           s1: "📞 Call 1930: cyber crime helpline", s1n: "They can try to stop the money. Tell them what happened.",
           s2: "🏦 Call your bank", s2n: "Use the number on the back of your card. Ask them to block your card and UPI.",
           s3: "👪 Call {name}", s3n: "Tell your family now. It is not your fault.", s3x: "👪 Call your family",
-          s4: "🌐 File a complaint online", s4n: "cybercrime.gov.in",
+          s4: "🌐 File a complaint online", s4n: "cybercrime.gov.in", s5: "🎙️ Say what happened: we write the complaint", s5n: "Answer a few questions by voice. Then copy it to cybercrime.gov.in or read it out to 1930.",
           calm: "Got a scary call right now? Just hang up. It is always OK to hang up: real police and real banks never mind.",
           close: "Close", pick: "Choose your language", now: "Ready to use", soon: "Coming soon",
           soonNote: "These languages need native speakers to check the words and voices first." },
@@ -26,7 +26,7 @@
           s1: "📞 1930 ಗೆ ಕರೆ ಮಾಡಿ: ಸೈಬರ್ ಅಪರಾಧ ಸಹಾಯವಾಣಿ", s1n: "ಅವರು ಹಣವನ್ನು ತಡೆಯಲು ಪ್ರಯತ್ನಿಸುತ್ತಾರೆ. ಏನಾಯಿತು ಎಂದು ಹೇಳಿ.",
           s2: "🏦 ನಿಮ್ಮ ಬ್ಯಾಂಕಿಗೆ ಕರೆ ಮಾಡಿ", s2n: "ಕಾರ್ಡ್ ಹಿಂದಿರುವ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ. ಕಾರ್ಡ್ ಮತ್ತು ಯುಪಿಐ ಬ್ಲಾಕ್ ಮಾಡಲು ಹೇಳಿ.",
           s3: "👪 {name} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ", s3n: "ಈಗಲೇ ಮನೆಯವರಿಗೆ ತಿಳಿಸಿ. ಇದು ನಿಮ್ಮ ತಪ್ಪಲ್ಲ.", s3x: "👪 ಮನೆಯವರಿಗೆ ಕರೆ ಮಾಡಿ",
-          s4: "🌐 ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ", s4n: "cybercrime.gov.in",
+          s4: "🌐 ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ", s4n: "cybercrime.gov.in", s5: "🎙️ ಏನಾಯಿತು ಎಂದು ಹೇಳಿ: ದೂರನ್ನು ನಾವು ಬರೆಯುತ್ತೇವೆ", s5n: "ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಧ್ವನಿಯಲ್ಲಿ ಉತ್ತರಿಸಿ. ನಂತರ cybercrime.gov.in ಗೆ ನಕಲಿಸಿ ಅಥವಾ 1930 ಗೆ ಓದಿ ಹೇಳಿ.",
           calm: "ಈಗ ಹೆದರಿಸುವ ಕರೆ ಬಂದಿದೆಯೇ? ಕರೆ ಕಟ್ ಮಾಡಿ. ಕರೆ ಕಟ್ ಮಾಡುವುದು ಯಾವಾಗಲೂ ಸರಿ: ನಿಜವಾದ ಪೊಲೀಸರು, ಬ್ಯಾಂಕಿನವರು ಬೇಸರಿಸುವುದಿಲ್ಲ.",
           close: "ಮುಚ್ಚಿ", pick: "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ", now: "ಈಗ ಬಳಸಬಹುದು", soon: "ಶೀಘ್ರದಲ್ಲೇ",
           soonNote: "ಈ ಭಾಷೆಗಳ ಪದಗಳು ಮತ್ತು ಧ್ವನಿಗಳನ್ನು ಮೊದಲು ಆ ಭಾಷೆಯವರು ಪರಿಶೀಲಿಸಬೇಕು." },
@@ -35,7 +35,7 @@
           s1: "📞 1930 पर कॉल करें: साइबर क्राइम हेल्पलाइन", s1n: "वे पैसे रोकने की कोशिश करते हैं। उन्हें बताएँ क्या हुआ।",
           s2: "🏦 अपने बैंक को कॉल करें", s2n: "कार्ड के पीछे लिखे नंबर पर कॉल करें। कार्ड और यूपीआई ब्लॉक करवाएँ।",
           s3: "👪 {name} को कॉल करें", s3n: "अभी घरवालों को बताएँ। इसमें आपकी गलती नहीं है।", s3x: "👪 घरवालों को कॉल करें",
-          s4: "🌐 ऑनलाइन शिकायत करें", s4n: "cybercrime.gov.in",
+          s4: "🌐 ऑनलाइन शिकायत करें", s4n: "cybercrime.gov.in", s5: "🎙️ बताइए क्या हुआ: शिकायत हम लिखेंगे", s5n: "कुछ सवालों के जवाब बोलकर दें। फिर cybercrime.gov.in पर कॉपी करें या 1930 पर पढ़कर सुनाएँ।",
           calm: "अभी डराने वाली कॉल आई है? बस कॉल काट दें। कॉल काटना हमेशा ठीक है: असली पुलिस और असली बैंक बुरा नहीं मानते।",
           close: "बंद करें", pick: "अपनी भाषा चुनें", now: "अभी इस्तेमाल करें", soon: "जल्द आ रहा है",
           soonNote: "इन भाषाओं के शब्द और आवाज़ें पहले उस भाषा के लोग जाँचेंगे।" },
@@ -181,7 +181,7 @@
     box.append(el("h2", {}, "🆘 " + words.sosTitle), el("p", { className: "sub" }, words.sosSub));
     const steps = [["tel:1930", words.s1, words.s1n], ["", words.s2, words.s2n],
                    [num ? "tel:" + num : "", num ? words.s3.replace("{name}", p.cname || "") : words.s3x, words.s3n],
-                   ["https://cybercrime.gov.in", words.s4, words.s4n]];
+                   ["https://cybercrime.gov.in", words.s4, words.s4n], ["/report", words.s5, words.s5n]];
     steps.forEach(([href, title, note], i) => {
       const a = el("a", { className: "step" + (i === 0 ? " first" : "") });
       if (href) { a.href = href; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } }

@@ -21,7 +21,7 @@ Built for Scaler × Wispr Flow "India Runs on Voice", theme **Everyday access fo
 docker compose up
 ```
 
-Then open **http://localhost:8765**. Practice, Real scams and the family alarm demo work straight away; live
+Then open **http://localhost:8765**. Practice, Real scams, Report a scam (typed) and the family alarm demo work straight away; live
 listening shows "Gnani key not set" until you add `GNANI_API_KEY` to `.env` (see [Run it](#run-it)).
 
 **Live demo:** https://scam-sentinel-npzc.onrender.com (the first load can take about a minute on free hosting) ·
@@ -146,6 +146,13 @@ flowchart LR
   `backend/make_practice_audio.py`, so playing them costs nothing.
 - **Real scams** (`/scams`): reported Indian cases with sources and spoken explanations (7 kinds, including
   part-time job / task scams).
+- **Report a scam by voice** (`/report`): lost money or shared an OTP? Instead of typing the long cyber crime
+  form, answer a few spoken questions in Kannada, Hindi or English. Each answer is transcribed by Gnani Prisma
+  and the details are picked out of it (the scammer's number, said as digits or digit words; the amount, e.g.
+  "ಐದು ಸಾವಿರ" or "2 लाख"; UPI / Google Pay / PhonePe / card; when; the kind of scam, by the same detector as the
+  calls). Only what is still missing is asked, out loud. The complaint is shown and read back, then: call 1930,
+  open cybercrime.gov.in and paste it, copy or save it. Nothing is stored on the server. Typing works too, so it
+  runs without a key; spoken answers are capped per day (`REPORT_DAILY_SECONDS`).
 
 If speech recognition drops during a call, the protected phone switches to **"Protection paused"** (and
 "Protection stopped" if it cannot reconnect) instead of keeping its last state, and the family guardian is
@@ -184,7 +191,7 @@ Open **http://localhost:8765**. **No `.env` file and no key are needed to start.
 
 | Without a key | With `GNANI_API_KEY` |
 |---|---|
-| Main screen, Practice (with spoken explanations), Real scams, "Check a call", family alarm demo (`/guardian?demo=1`) | Also live listening: speakerphone listener, protected two-phone call, OTP guard |
+| Main screen, Practice (with spoken explanations), Real scams, "Check a call", Report a scam (typed answers, spoken questions), family alarm demo (`/guardian?demo=1`) | Also live listening (speakerphone listener, protected two-phone call, OTP guard) and spoken answers in Report a scam |
 | Live listening shows **"Gnani key not set"** in Kannada, Hindi or English | |
 
 For live calls: copy `.env.example` to `.env`, set `GNANI_API_KEY` (from app.gnani.ai, Speech-to-Text +
@@ -196,7 +203,7 @@ in the log (`docker compose logs`). Every environment variable is listed in [`.e
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run.ps1          # the website on http://localhost:8765
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -App     # the Streamlit laptop app on http://localhost:8501
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test    # 612 offline tests, no key, no credits
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test    # 648 offline tests, no key, no credits
 ```
 
 The first run creates `.venv` and installs `backend/requirements.txt`. The Streamlit app has three tabs:
@@ -261,7 +268,7 @@ Scam_senti/
 ├── render.yaml                      hosting (Render)
 ├── backend/                         Python: server, speech, detector, tests
 │   ├── phone_relay.py               the website server (serves frontend/)
-│   ├── tests/                       612 offline tests
+│   ├── tests/                       648 offline tests
 │   └── ...
 ├── frontend/                        what the user sees and hears
 │   ├── *.html, common.js, theme.css, pcm-worklet.js
@@ -287,6 +294,7 @@ Scam_senti/
 | `benchmark.py`, `results/` | Noise benchmark and its outputs |
 | `family_voice.py` | Family-voice warning: record, enrol, preview, delete (own voice only) |
 | `otp_guard.py` | OTP guard: counts digits spoken after an OTP or money request |
+| `report.py` | Report a scam by voice: picks number, amount, payment, time and scam kind out of spoken answers |
 | `make_*_audio.py`, `make_review_checklist.py` | Make the saved spoken clips in `frontend/audio/` and the review checklist |
 | `voice_cache/` | Pre-made spoken warnings shipped with the code (instant, no credits) |
 | `audio_utils.py`, `text_norm.py` | WAV helpers, text normalisation |

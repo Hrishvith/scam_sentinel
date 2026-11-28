@@ -40,7 +40,7 @@ jobs:
       - name: Main screen and free pages answer
         run: |
           for i in $(seq 1 30); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 2; done
-          for path in / /practice /scams /guardian /info; do
+          for path in / /practice /scams /report /guardian /info /api/report/info; do
             curl -fsS -o /dev/null -w "%{http_code} $path\n" "http://localhost:8765$path"
           done
           curl -fsS http://localhost:8765/info | grep -q '"gnani_key": false'

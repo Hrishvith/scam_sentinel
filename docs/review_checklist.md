@@ -226,6 +226,23 @@ Are these how people really say it on a phone call, including English words in t
 - [ ] `kn_awareness`
   - Caller: ಇದು ನಿಮ್ಮ ಬ್ಯಾಂಕಿನಿಂದ ಒಂದು ಮುಖ್ಯ ಸೂಚನೆ. ನಿಮ್ಮ ಒಟಿಪಿ, ಪಿನ್ ಅಥವಾ ಪಾಸ್ವರ್ಡ್ ಅನ್ನು ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ, ಬ್ಯಾಂಕ್ ಸಿಬ್ಬಂದಿಯೊಂದಿಗೂ ಸಹ. ಯಾರಾದರೂ ಕೇಳಿದರೆ ಸೈಬರ್ ಕ್ರೈಮ್ ಸಹಾಯವಾಣಿಗೆ ದೂರು ನೀಡಿ.
 
+### 9. Report a scam by voice: spoken questions and complaint labels (`report.py`)
+
+- [ ] **what** (spoken): ಏನಾಯಿತು ಎಂದು ಹೇಳಿ. ಯಾರು ಕರೆ ಮಾಡಿದರು, ನಿಮಗೆ ಏನು ಮಾಡಲು ಹೇಳಿದರು?
+- [ ] **phone** (spoken): ಅವರು ಯಾವ ನಂಬರಿನಿಂದ ಕರೆ ಮಾಡಿದರು? ಅಂಕಿಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಹೇಳಿ.
+- [ ] **amount** (spoken): ಹಣ ಹೋಯಿತೇ? ಎಷ್ಟು? ಹೋಗದಿದ್ದರೆ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.
+- [ ] **paid_how** (spoken): ಹಣ ಹೇಗೆ ಹೋಯಿತು? ಉದಾಹರಣೆಗೆ ಯುಪಿಐ, ಗೂಗಲ್ ಪೇ, ಫೋನ್‌ಪೇ, ಕಾರ್ಡ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ.
+- [ ] **when** (spoken): ಇದು ಯಾವಾಗ ಆಯಿತು? ಉದಾಹರಣೆಗೆ, ಇಂದು ಮಧ್ಯಾಹ್ನ 3 ಗಂಟೆಗೆ.
+- [ ] **check** (spoken): ಇದು ನಿಮ್ಮ ದೂರು. ದಯವಿಟ್ಟು ನೋಡಿ. ಇದು ಸರಿಯೇ?
+- [ ] **kind** (label): ಮೋಸದ ಬಗೆ
+- [ ] **phone** (label): ಕರೆ ಮಾಡಿದವರ ನಂಬರ್
+- [ ] **amount** (label): ಹೋದ ಹಣ
+- [ ] **paid_how** (label): ಹಣ ಹೋದ ರೀತಿ
+- [ ] **when** (label): ಯಾವಾಗ
+- [ ] **what** (label): ಏನಾಯಿತು
+- [ ] **none** (label): ಹಣ ಹೋಗಿಲ್ಲ
+- [ ] **unknown** (label): ಗೊತ್ತಿಲ್ಲ
+
 ## Hindi (हिन्दी)
 
 ### 1. Spoken warnings during a call (`alerts.py`), highest priority
@@ -442,3 +459,20 @@ Are these how people really say it on a phone call, including English words in t
   - Receiver: ठीक है, जल्दी आना।
 - [ ] `hi_awareness`
   - Caller: यह आपके बैंक की ओर से एक ज़रूरी सूचना है। अपना ओटीपी, पिन या पासवर्ड कभी भी किसी के साथ साझा न करें, बैंक कर्मचारी के साथ भी नहीं। कोई माँगे तो साइबर क्राइम हेल्पलाइन पर शिकायत करें।
+
+### 9. Report a scam by voice: spoken questions and complaint labels (`report.py`)
+
+- [ ] **what** (spoken): बताइए क्या हुआ। किसने कॉल किया, और आपसे क्या करने को कहा?
+- [ ] **phone** (spoken): उन्होंने किस नंबर से कॉल किया? अंक एक-एक करके बोलिए।
+- [ ] **amount** (spoken): क्या पैसे गए? कितने? अगर नहीं गए, तो नहीं बोलिए।
+- [ ] **paid_how** (spoken): पैसे कैसे गए? जैसे यूपीआई, गूगल पे, फोनपे, कार्ड या बैंक ट्रांसफर।
+- [ ] **when** (spoken): यह कब हुआ? जैसे, आज दोपहर 3 बजे।
+- [ ] **check** (spoken): यह आपकी शिकायत है। कृपया देखिए। क्या यह सही है?
+- [ ] **kind** (label): धोखे का प्रकार
+- [ ] **phone** (label): कॉल करने वाले का नंबर
+- [ ] **amount** (label): गई रकम
+- [ ] **paid_how** (label): पैसे कैसे गए
+- [ ] **when** (label): कब
+- [ ] **what** (label): क्या हुआ
+- [ ] **none** (label): पैसे नहीं गए
+- [ ] **unknown** (label): पता नहीं
