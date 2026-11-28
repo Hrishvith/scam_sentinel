@@ -15,7 +15,7 @@ from make_practice_audio import OPENING
 from tactics import ASK_PHRASES, DELIVERY_PHRASES, SAFETY_PHRASES, SCAM_TYPES, TACTICS
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "docs" / "review_checklist.md"
+OUT = HERE.parent / "docs" / "review_checklist.md"
 SCRIPT = {"kn": re.compile(r"[ಀ-೿]"), "hi": re.compile(r"[ऀ-ॿ]")}
 NAMES = {"kn": "Kannada (ಕನ್ನಡ)", "hi": "Hindi (हिन्दी)"}
 WHO = {"A": "Caller", "B": "Receiver", "S": "Scammer", "V": "Person called"}
@@ -28,8 +28,8 @@ def words(items: list[str], lang: str) -> str:
 
 
 def section(lang: str) -> list[str]:
-    practice = json.loads((HERE / "web" / "practice.json").read_text(encoding="utf-8"))["items"]
-    scams = json.loads((HERE / "web" / "scams.json").read_text(encoding="utf-8"))["scams"]
+    practice = json.loads((HERE.parent / "frontend" / "practice.json").read_text(encoding="utf-8"))["items"]
+    scams = json.loads((HERE.parent / "frontend" / "scams.json").read_text(encoding="utf-8"))["scams"]
     out = [f"## {NAMES[lang]}", "", "### 1. Spoken warnings during a call (`alerts.py`), highest priority", ""]
     out += [f"- [ ] **{lvl}**: {T[lang][lvl]}" for lvl in ("high", "medium", "low")]
     out += [f"- [ ] **family voice (spoken in the clone)**: {FAMILY_WARNINGS[lang]}",
@@ -43,11 +43,11 @@ def section(lang: str) -> list[str]:
     out.append(f"- [ ] **(no kind named)**: {SCAM_TIPS[None][lang]}")
     out += ["", "### 4. Tricks spotted, shown as chips on the phone (`tactics.py`, labels)", ""]
     out += [f"- [ ] {name}: {spec['labels'][lang]}" for name, spec in TACTICS.items()]
-    out += ["", "### 5. Practice quiz lines and their explanations (`web/practice.json`)", ""]
+    out += ["", "### 5. Practice quiz lines and their explanations (`frontend/practice.json`)", ""]
     for it in practice:
         out += [f"- [ ] `{it['id']}` ({'scam' if it['scam'] else 'normal'})", f"  - Line: {it[lang]}",
                 f"  - Why: {it['why'][lang]}"]
-    out += ["", "### 6. Real scams page (`web/scams.json`)", ""]
+    out += ["", "### 6. Real scams page (`frontend/scams.json`)", ""]
     for s in scams:
         out += [f"- [ ] `{s['id']}`: **{s['title'][lang]}**"]
         out += [f"  - Step: {step}" for step in s["do"][lang]]
@@ -75,10 +75,10 @@ def build() -> str:
             "How to check: **spoken warnings** should sound calm, natural and correct when read aloud. **Screen text**",
             "should be short and plain for an elderly reader. **Keywords** should be how people really talk on a phone",
             "call. **Call lines** should sound like a believable call. Other screen words (buttons, menus) are in",
-            "`web/*.html` under `kn:` and `hi:`.", ""]
+            "`frontend/*.html` under `kn:` and `hi:`.", ""]
     return "\n".join(head + section("kn") + section("hi"))
 
 
 if __name__ == "__main__":
     OUT.write_text(build(), encoding="utf-8")
-    print(f"wrote {OUT.relative_to(HERE)} ({len(OUT.read_text(encoding='utf-8').splitlines())} lines)")
+    print(f"wrote {OUT.relative_to(HERE.parent)} ({len(OUT.read_text(encoding='utf-8').splitlines())} lines)")

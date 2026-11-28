@@ -1,6 +1,6 @@
 """Spoken explanations for the Real scams page, in Gnani Timbre voices (Kannada, Hindi, English).
 
-Each explanation is synthesized ONCE and saved as web/audio/scams/<id>-<lang>.mp3; the page then plays the
+Each explanation is synthesized ONCE and saved as frontend/audio/scams/<id>-<lang>.mp3; the page then plays the
 saved file, so listening costs nothing. Existing files are skipped, and the Gnani client also caches by
 content, so a rerun is free.
 
@@ -22,8 +22,8 @@ from gnani_client import GnaniClient
 from pipeline import speak_alert
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "web" / "scams.json"
-OUT = HERE / "web" / "audio" / "scams"
+DATA = HERE.parent / "frontend" / "scams.json"
+OUT = HERE.parent / "frontend" / "audio" / "scams"
 LANG_CODES = {"kn": "kn-IN", "hi": "hi-IN", "en": "en-IN"}
 
 

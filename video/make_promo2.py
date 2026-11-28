@@ -25,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "backend"))
 CLIPS = Path(r"C:\Users\Welcome\Desktop\vid")
 DESKTOP = Path(r"C:\Users\Welcome\Desktop")
 WORK = ROOT / "video" / "build2"
@@ -366,7 +366,7 @@ _IMG: dict = {}
 def asset(name, size):
     key = (name, size)
     if key not in _IMG:
-        path = {"logo": ROOT / "web/icons/icon-512.png", "kn": WORK.parent / "build/word_kn_mask.png",
+        path = {"logo": ROOT / "frontend/icons/icon-512.png", "kn": WORK.parent / "build/word_kn_mask.png",
                 "hi": WORK.parent / "build/word_hi_mask.png"}[name]
         im = Image.open(path)
         im = im.convert("RGBA") if name == "logo" else im.convert("L")

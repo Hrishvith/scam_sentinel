@@ -7,7 +7,7 @@ write the better wording next to it.
 How to check: **spoken warnings** should sound calm, natural and correct when read aloud. **Screen text**
 should be short and plain for an elderly reader. **Keywords** should be how people really talk on a phone
 call. **Call lines** should sound like a believable call. Other screen words (buttons, menus) are in
-`web/*.html` under `kn:` and `hi:`.
+`frontend/*.html` under `kn:` and `hi:`.
 
 ## Kannada (ಕನ್ನಡ)
 
@@ -51,7 +51,7 @@ call. **Call lines** should sound like a believable call. Other screen words (bu
 - [ ] lure: ಬಹುಮಾನ, ರಿಫಂಡ್, ಕೆಲಸ, ಸಾಲ ಅಥವಾ ಕೆವೈಸಿ ಆಮಿಷ
 - [ ] emergency: ಕುಟುಂಬದ ಹಠಾತ್ ತುರ್ತು
 
-### 5. Practice quiz lines and their explanations (`web/practice.json`)
+### 5. Practice quiz lines and their explanations (`frontend/practice.json`)
 
 - [ ] `arrest_warrant` (scam)
   - Line: ನಮಸ್ಕಾರ, ನಾನು ಸೈಬರ್ ಕ್ರೈಮ್ ವಿಭಾಗದಿಂದ ಮಾತಾಡ್ತಾ ಇದ್ದೀನಿ. ನಿಮ್ಮ ಹೆಸರಲ್ಲಿ ಅರೆಸ್ಟ್ ವಾರಂಟ್ ಇದೆ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ, ಕರೆ ಕಟ್ ಮಾಡಬೇಡಿ.
@@ -102,7 +102,7 @@ call. **Call lines** should sound like a believable call. Other screen words (bu
   - Line: ನಮಸ್ಕಾರ, ನಾನು ಅಮೆಜಾನ್ ಡೆಲಿವರಿ ಹುಡುಗ. ಗೇಟ್ ಹತ್ತಿರ ಇದ್ದೇನೆ, ಪಾರ್ಸೆಲ್ ಕೊಡಲು ಡೆಲಿವರಿ ಕೋಡ್ ಹೇಳಿ.
   - Why: ಪಾರ್ಸೆಲ್ ಕೊಡುವವರಿಗೆ ಡೆಲಿವರಿ ಕೋಡ್ ಹೇಳುವುದು ಸಾಮಾನ್ಯ. ಬ್ಯಾಂಕ್ ಒಟಿಪಿ ಮಾತ್ರ ಎಂದಿಗೂ ಹೇಳಬೇಡಿ.
 
-### 6. Real scams page (`web/scams.json`)
+### 6. Real scams page (`frontend/scams.json`)
 
 - [ ] `family_emergency`: **"ನಿಮ್ಮ ಮಗನನ್ನು ಅರೆಸ್ಟ್ ಮಾಡಿದ್ದೀವಿ": ನಕಲಿ ಪೊಲೀಸ್**
   - Step: ಕರೆ ಕಟ್ ಮಾಡಿ. ಪೊಲೀಸರು ಯಾರನ್ನೂ ಬಿಡಿಸಲು ಹಣ ಕೇಳುವುದಿಲ್ಲ.
@@ -268,7 +268,7 @@ Are these how people really say it on a phone call, including English words in t
 - [ ] lure: इनाम, रिफंड, नौकरी, लोन या केवाईसी का लालच
 - [ ] emergency: परिवार की अचानक इमरजेंसी
 
-### 5. Practice quiz lines and their explanations (`web/practice.json`)
+### 5. Practice quiz lines and their explanations (`frontend/practice.json`)
 
 - [ ] `arrest_warrant` (scam)
   - Line: नमस्ते, मैं साइबर क्राइम ब्रांच से बोल रहा हूँ। आपके नाम पर अरेस्ट वारंट है। किसी को मत बताइए और कॉल मत काटिए।
@@ -319,7 +319,7 @@ Are these how people really say it on a phone call, including English words in t
   - Line: नमस्ते, मैं अमेज़न से डिलीवरी वाला हूँ। गेट पर हूँ, पार्सल देने के लिए डिलीवरी कोड बता दीजिए।
   - Why: पार्सल देने वाले को डिलीवरी कोड बताना सामान्य है। बस बैंक का ओटीपी कभी न बताएं।
 
-### 6. Real scams page (`web/scams.json`)
+### 6. Real scams page (`frontend/scams.json`)
 
 - [ ] `family_emergency`: **"आपके बेटे को गिरफ़्तार किया है": नकली पुलिस**
   - Step: कॉल काटें। पुलिस किसी को छोड़ने के लिए पैसे नहीं मांगती।

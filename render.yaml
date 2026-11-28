@@ -6,8 +6,8 @@ services:
     name: scam-sentinel
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements-server.txt
-    startCommand: python phone_relay.py
+    buildCommand: pip install -r backend/requirements-server.txt
+    startCommand: cd backend && python phone_relay.py
     healthCheckPath: /practice
     envVars:
       - key: GNANI_API_KEY

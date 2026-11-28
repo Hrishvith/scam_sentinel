@@ -55,7 +55,7 @@ from live import FRAME_BYTES, SESSIONS_DIR, WS_URL, AlertPlayer, LiveEvent, Live
 from otp_guard import ARMING_TACTICS, DigitWatch, GuardSession, spoken_digits
 
 HERE = Path(__file__).resolve().parent
-WEB = HERE / "web"
+WEB = HERE.parent / "frontend"            # the website: pages, audio, icons
 RATE = 16000                      # browsers send 16 kHz mono s16le, 20 ms per message
 ROLES = ("caller", "receiver", "listener")   # listener: a device next to a real call on speaker
 LANGS = {"kn-IN": "ಕನ್ನಡ", "hi-IN": "हिन्दी", "en-IN": "English"}
@@ -89,6 +89,7 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
 }
 PUBLIC_PAGES = ["/", "/practice", "/scams"]
+KEY_NOT_SET = "Gnani API key not set: live listening is off. Add GNANI_API_KEY to .env and restart."
 
 
 @web.middleware
@@ -225,14 +226,15 @@ class Call:
 
 
 class Relay:
-    def __init__(self, api_key: str, *, key: str, lang: str = "kn-IN", max_seconds: float = 300.0,
+    def __init__(self, api_key: str | None, *, key: str, lang: str = "kn-IN", max_seconds: float = 300.0,
                  family: dict | None = None, gnani_url: str = WS_URL, client: GnaniClient | None = None,
                  save_dir: Path | None = SESSIONS_DIR, public_url: str | None = None, pace: bool = True,
                  guard: bool = True, public: PublicQuota | None = None, **session_opts):
         self.api_key, self.key, self.lang, self.max_seconds = api_key, key, lang, max_seconds
         self.guard = guard                         # offer the OTP guard on the protected phone
         self.family, self.gnani_url, self.save_dir, self.pace = family, gnani_url, save_dir, pace
-        self.client = client or GnaniClient(api_key)
+        # No Gnani key: the site still runs (Practice, Real scams, the family demo); live calls say "key not set"
+        self.client = client or (GnaniClient(api_key) if api_key else None)
         self.public_url = public_url
         self.public = public or PublicQuota(0, 0, 0)   # off unless configured
         self.session_opts = session_opts           # e.g. faster flush timings in tests
@@ -337,7 +339,14 @@ class Relay:
         lang = request.query.get("lang", "en-IN")
         return web.json_response(guardian_demo_events(lang if lang in DEMO_CALL else "en-IN"))
 
+    @property
+    def gnani_ready(self) -> bool:
+        return self.client is not None
+
     async def info(self, request: web.Request) -> web.Response:
+        if not self.gnani_ready:              # the page shows "Gnani key not set" instead of a live call button
+            return web.json_response({"gnani_key": False, "roles": [], "lang": self.lang, "langs": LANGS,
+                                      "family": None, "guard": False})
         if not self.authorised(request):
             if not self.public.enabled:
                 raise web.HTTPForbidden(text="bad key")
@@ -367,6 +376,10 @@ class Relay:
         takeover = bool(sid) and role in self.call.peers and self.call.sids.get(role) == sid
         if takeover:                                     # reopened or reloaded: replace the old, frozen session
             await self.end_call("this call was opened again on this device")
+        if not self.gnani_ready:
+            await ws.send_json({"type": "error", "message": KEY_NOT_SET})
+            await ws.close()
+            return ws
         call = self.call
         busy = None
         if role in call.peers or (call.peers and (role == "listener" or "listener" in call.peers)):
@@ -770,11 +783,13 @@ def main(argv: list[str] | None = None) -> None:
                     help="do not offer the OTP guard (halves the listening cost of a call)")
     args = ap.parse_args(argv)
 
-    api_key = os.getenv("GNANI_API_KEY")
+    api_key = os.getenv("GNANI_API_KEY") or None
     if not api_key:
-        raise SystemExit("Set GNANI_API_KEY (or put it in .env).")
+        print("GNANI_API_KEY not set: starting anyway. Practice, Real scams and the family alarm demo work; "
+              "live calls show 'key not set'. Add the key to .env and restart for live calls.")
+        args.public_credits = 0                    # nothing to spend: no public live demo either
     family = None if args.no_family else load_profile()
-    if args.prewarm:
+    if args.prewarm and api_key:
         prewarm(GnaniClient(api_key), family, guard=not args.no_guard)
     est = Budget().check("stt_stream", args.max_seconds * (1 if args.no_guard else 2))   # both sides
     print(est.line())
@@ -805,7 +820,9 @@ def main(argv: list[str] | None = None) -> None:
         print("(No --tunnel: phones cannot reach localhost and need https for the microphone.)")
     print("Ctrl+C to stop.\n")
     try:
-        web.run_app(relay.app(), host="0.0.0.0" if hosted else "127.0.0.1", port=port, print=None)
+        # HOST=0.0.0.0 inside Docker, so the published port reaches the server; on a laptop only this machine can
+        host = os.getenv("HOST") or ("0.0.0.0" if hosted else "127.0.0.1")
+        web.run_app(relay.app(), host=host, port=port, print=None)
     finally:
         if tunnel:
             tunnel.terminate()

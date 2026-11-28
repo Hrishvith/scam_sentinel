@@ -12,7 +12,16 @@ police caution calls stay quiet in all current tests (one blind set found three 
 false alarms; that bug is fixed).
 
 Built on **Gnani AI**: Prisma speech-to-text (REST and realtime) to listen, Timbre text-to-speech to warn.
-Entry for the Great Indian AI Internship Challenge (#GnaniAI #GreatIndianAIInternshipChallenge).
+Voice-first: the input is the call itself, spoken; the warnings come back spoken, so nothing has to be typed or read.
+
+**Try it in one command (no key needed):**
+
+```bash
+docker compose up
+```
+
+Then open **http://localhost:8765**. Practice, Real scams and the family alarm demo work straight away; live
+listening shows "Gnani key not set" until you add `GNANI_API_KEY` to `.env` (see [Run it](#run-it)).
 
 **Live demo:** https://scam-sentinel-npzc.onrender.com (the first load can take about a minute on free hosting) ·
 **Video walkthrough:** https://drive.google.com/file/d/1nHNSRK4nCbpDRNfD_43L-jv-EDohMsq5/view
@@ -59,7 +68,7 @@ at 12.2 s and the high warning at 19.7 s, as the caller asked for the OTP, befor
 **Noise benchmark**: 20 synthetic call scripts (8 scam, 12 normal incl. bank awareness messages and
 delivery-OTP calls) in 4 languages, each played at 3 noise levels through the full app path: 60 runs of the
 same 20 scripts, not 60 independent calls. A false alert counts if it fired at any point, even if it later
-cleared. Details: [`results/benchmark.md`](results/benchmark.md).
+cleared. Details: [`backend/results/benchmark.md`](backend/results/benchmark.md).
 
 | Noise | SNR | Prisma char error | Scams flagged | Normal calls with a false alert (any point) |
 |---|---|---|---|---|
@@ -67,7 +76,7 @@ cleared. Details: [`results/benchmark.md`](results/benchmark.md).
 | Medium (noisy mobile) | 13 dB | 7.7% | 8/8 (100%) | 0/12 (0%) |
 | Heavy (noise ≈ voice) | 5 dB | 17.7% | 7/8 (88%) | 0/12 (0%) |
 
-**Wider phrasing check** (synthetic lines, [`tests/stress_calls.py`](tests/stress_calls.py)): 137 scam lines
+**Wider phrasing check** (synthetic lines, [`backend/tests/stress_calls.py`](backend/tests/stress_calls.py)): 137 scam lines
 (SIM block, digital arrest, courier drugs, power cut-off, lottery, job, loan, crypto, family emergency, bank
 "fraud department", KYC links, AnyDesk, QR code, card details, ED/hawala) and 115 everyday or caution lines
 (doctor, delivery, school, EMI reminders, real police and bank calls) in English, Hindi/Hinglish and
@@ -82,7 +91,7 @@ Kannada): all 7 scam calls reached "Likely scam" during the call (first warning 
 and caution calls stayed at "No warning signs". One mishearing found this way ("share mat" heard as
 "शेयर मार्ट") is now handled.
 
-![Benchmark chart](results/benchmark.png)
+![Benchmark chart](backend/results/benchmark.png)
 
 Speech-to-text errors grow more than fivefold from clean to heavy noise, but detection holds, because the
 detector looks for *several tactics adding up over the call* rather than any single word. The misses are
@@ -117,13 +126,13 @@ flowchart LR
 4. **Family voice (optional).** An elderly parent is far more likely to hang up when their son or
    daughter says "this is a scam, cut the call" than when an app does. A family member records 20 s of
    their *own* voice once; the high-risk warning is then spoken in an AI clone of that voice (Gnani voice
-   cloning), always labelled as a clone. Only your own voice, with consent. The recording and profile are stored locally in `voice/`;
+   cloning), always labelled as a clone. Only your own voice, with consent. The recording and profile are stored locally in `backend/voice/`;
    the reference audio is sent to Gnani once to create the voice embedding, and the embedding is sent with
    each warning that is synthesised.
 
 ## The website (live demo)
 
-`phone_relay.py` serves the hosted site (Render, `render.yaml`):
+`backend/phone_relay.py` serves the pages in `frontend/` (hosted on Render, `render.yaml`):
 
 - **Speakerphone listener** (`/`, public): put a real call on speaker next to a second device; it listens
   through its microphone and warns out loud during the call. Free public sessions are limited to 2 minutes,
@@ -133,7 +142,7 @@ flowchart LR
 - **Practice** (`/practice`): an 8-question quiz drawn from 16 lines each round, plus "Check a call" (typed
   words scored by the same rules; no AI credits). A wrong answer is explained out loud in a Gnani Timbre voice
   ("That's not right. This was a scam call...") in the chosen language; the 48 clips are made once with
-  `make_practice_audio.py`, so playing them costs nothing.
+  `backend/make_practice_audio.py`, so playing them costs nothing.
 - **Real scams** (`/scams`): reported Indian cases with sources and spoken explanations (7 kinds, including
   part-time job / task scams).
 
@@ -145,7 +154,7 @@ told. A low score is shown as **"No warning signs yet"**, never as "safe".
 
 - Caller audio is streamed to Gnani Prisma for transcription; warnings are synthesised by Gnani Timbre.
 - **Public (no-key) sessions are never written to disk.** Private-demo sessions save the caller's
-  transcript segments in `data/live_sessions/` on the host, for the operator view and evaluation.
+  transcript segments in `backend/data/live_sessions/` on the host, for the operator view and evaluation.
 - With the OTP guard on, the protected person's words are reduced to digit counts; their text is not kept.
 - Every response carries security headers (CSP, `nosniff`, `no-referrer`, frame blocking).
 - Prototype limits: one call at a time; a single private key (in the link) for all private roles, not
@@ -164,35 +173,52 @@ told. A low score is shown as **"No warning signs yet"**, never as "safe".
 
 ## Run it
 
-Windows, Python 3.12. One command does the setup on first run and starts the app:
+### With Docker (any OS, recommended)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1
+```bash
+docker compose up          # builds once, then serves the website
 ```
 
-Put your key from app.gnani.ai (Speech-to-Text + Text-to-Speech access) in `.env` (created from
-`.env.example` on first run), or paste it into the app sidebar. Then open http://localhost:8501:
+Open **http://localhost:8765**. **No `.env` file and no key are needed to start.**
+
+| Without a key | With `GNANI_API_KEY` |
+|---|---|
+| Main screen, Practice (with spoken explanations), Real scams, "Check a call", family alarm demo (`/guardian?demo=1`) | Also live listening: speakerphone listener, protected two-phone call, OTP guard |
+| Live listening shows **"Gnani key not set"** in Kannada, Hindi or English | |
+
+For live calls: copy `.env.example` to `.env`, set `GNANI_API_KEY` (from app.gnani.ai, Speech-to-Text +
+Text-to-Speech access) and run `docker compose up` again. The private call links (with `?key=`) are printed
+in the log (`docker compose logs`). Every environment variable is listed in [`.env.example`](.env.example).
+
+### Without Docker (Windows, Python 3.12)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1          # the website on http://localhost:8765
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -App     # the Streamlit laptop app on http://localhost:8501
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test    # 612 offline tests, no key, no credits
+```
+
+The first run creates `.venv` and installs `backend/requirements.txt`. The Streamlit app has three tabs:
 
 - **🔴 Live**: microphone (16 kHz, or 8 kHz to mimic a phone line) or a simulated call file. Tick
   "I'm using headphones" if you are. Set a stop time; the cost estimate is shown before you start.
 - **🎧 Analyze a call**: record or upload a recording.
 - **📝 Paste a script**: free, no API calls.
 
-Command line:
+Command line (run inside `backend/`, e.g. `cd backend` then `..\.venv\Scripts\python.exe ...`):
 
 ```powershell
-.\.venv\Scripts\python.exe live.py --lang kn-IN                                   # live, microphone
-.\.venv\Scripts\python.exe make_transcripts.py      # simulated corpus audio + Prisma transcripts (plan; --yes to spend)
-.\.venv\Scripts\python.exe live.py --lang kn-IN --file demo_calls\corpus\kn_scam_kyc_noisy.wav --play   # after the line above
-.\.venv\Scripts\python.exe eval_detector.py --details   # detector accuracy on saved transcripts (free)
-.\.venv\Scripts\python.exe benchmark.py             # noise benchmark (plan; --yes to spend; --report from cache)
-.\.venv\Scripts\python.exe usage_report.py          # credits used, from the local ledger
-.\.venv\Scripts\python.exe family_voice.py record --lang kn      # family voice: record 20 s of YOUR voice (free)
-.\.venv\Scripts\python.exe family_voice.py enroll --name "Your name" --i-am-the-speaker
-.\.venv\Scripts\python.exe live.py --lang kn-IN --family-voice    # high warning in that voice (labelled)
-.\.venv\Scripts\python.exe family_voice.py delete               # remove the recording, profile, clones
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test   # 602 offline tests, no credits
-.\.venv\Scripts\python.exe phone_relay.py           # the website on http://localhost:8765 (needs GNANI_API_KEY for calls)
+python live.py --lang kn-IN                                   # live, microphone
+python make_transcripts.py      # simulated corpus audio + Prisma transcripts (plan; --yes to spend)
+python live.py --lang kn-IN --file demo_calls\corpus\kn_scam_kyc_noisy.wav --play   # after the line above
+python eval_detector.py --details   # detector accuracy on saved transcripts (free)
+python benchmark.py             # noise benchmark (plan; --yes to spend; --report from cache)
+python usage_report.py          # credits used, from the local ledger
+python family_voice.py record --lang kn      # family voice: record 20 s of YOUR voice (free)
+python family_voice.py enroll --name "Your name" --i-am-the-speaker
+python live.py --lang kn-IN --family-voice    # high warning in that voice (labelled)
+python family_voice.py delete               # remove the recording, profile, clones
+python phone_relay.py           # the website on http://localhost:8765 (live calls need GNANI_API_KEY)
 ```
 
 ## Credits: measured, logged, guarded
@@ -226,9 +252,30 @@ about 30 of 5,000 programme credits.
 
 ## Project layout
 
-| File | What it does |
+```
+Scam_senti/
+├── docker-compose.yml, Dockerfile   one-command start (no key needed)
+├── .env.example                     every environment variable, with placeholders
+├── run.ps1                          Windows start without Docker
+├── render.yaml                      hosting (Render)
+├── backend/                         Python: server, speech, detector, tests
+│   ├── phone_relay.py               the website server (serves frontend/)
+│   ├── tests/                       612 offline tests
+│   └── ...
+├── frontend/                        what the user sees and hears
+│   ├── *.html, common.js, theme.css, pcm-worklet.js
+│   ├── practice.json, scams.json    Practice and Real scams content
+│   ├── audio/                       saved spoken explanations (kn / hi / en)
+│   ├── icons/
+│   └── android/probe/               experiment: can an app on the same phone hear a call? (it could not)
+├── docs/                            guides, native-speaker review checklist
+└── video/                           scripts that made the demo video
+```
+
+| `backend/` file | What it does |
 |---|---|
-| `app.py`, `live_ui.py` | Streamlit app (Live, Analyze, Paste tabs) |
+| `phone_relay.py` | The website: speakerphone listener, protected call, family guardian, Practice, Real scams |
+| `app.py`, `live_ui.py` | Streamlit laptop app (Live, Analyze, Paste tabs) |
 | `live.py` | Realtime STT session, alerts, echo filter, CLI |
 | `pipeline.py` | Upload path: split at pauses, transcribe, score, speak |
 | `detector.py`, `tactics.py` | Rule-based tactic detector and keyword lists |
@@ -238,11 +285,10 @@ about 30 of 5,000 programme credits.
 | `corpus.py`, `make_transcripts.py`, `eval_detector.py` | Simulated calls, transcripts, detector evaluation |
 | `benchmark.py`, `results/` | Noise benchmark and its outputs |
 | `family_voice.py` | Family-voice warning: record, enrol, preview, delete (own voice only) |
-| `phone_relay.py`, `web/` | The website: speakerphone listener, protected call, family guardian, Practice, Real scams |
 | `otp_guard.py` | OTP guard: counts digits spoken after an OTP or money request |
-| `android/probe/` | Experiment: can an app on the same phone hear a normal call? (it could not) |
+| `make_*_audio.py`, `make_review_checklist.py` | Make the saved spoken clips in `frontend/audio/` and the review checklist |
+| `voice_cache/` | Pre-made spoken warnings shipped with the code (instant, no credits) |
 | `audio_utils.py`, `text_norm.py` | WAV helpers, text normalisation |
-| `docs/` | Demo storyboard, post drafts, submission text, native-speaker review checklist |
 
 ## Limits
 
@@ -255,18 +301,18 @@ about 30 of 5,000 programme credits.
   asking for it now counts half, neither raises an alert any more, but a misheard word can still mislead.
 - **Live speech arrives in pieces.** A caution call is checked as it is heard; if speech recognition cut a
   sentence mid-phrase ("...AnyDesk" | "app install maadbedi"), the first piece can look like a scam request.
-  Pieces split at natural pauses were tested and stay quiet (`tests/test_paraphrases.py`).
+  Pieces split at natural pauses were tested and stay quiet (`backend/tests/test_paraphrases.py`).
 - **Keyword rules, not understanding.** A scam that avoids every listed tactic will not be caught;
   Evon (optional) can add a second opinion. Reworded requests found in review ("read me the six-digit
   verification code", "scan this QR", "approve the collect request") and police safety advice full of
-  "never" are kept as regression tests in `tests/test_paraphrases.py`; that is a growing check, not a
+  "never" are kept as regression tests in `backend/tests/test_paraphrases.py`; that is a growing check, not a
   measured real-world accuracy.
 - **The OTP guard reacts; it does not guarantee no leak.** It fires once about three digits have been
   recognised after an OTP or money request, so some digits may already have reached the caller. In the
   two-phone call it then stops sending the protected person's voice; on speakerphone it can only warn.
 - **Protection depends on the speech service.** If Gnani is unreachable, the phone says so ("Protection
   paused / stopped"), but it cannot warn about what it did not hear.
-- **Benchmark time-to-alert** in `results/benchmark.md` is measured on the call's own timeline (when the
+- **Benchmark time-to-alert** in `backend/results/benchmark.md` is measured on the call's own timeline (when the
   words were spoken); it does not include recognition delay. The live times at the top do.
 - **Voice cloning is powerful and misusable.** This project only clones the developer's own voice, asks
   for explicit confirmation (`--i-am-the-speaker`), labels every cloned warning on screen, keeps the
@@ -277,4 +323,5 @@ about 30 of 5,000 programme credits.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Tests run automatically on every push (GitHub Actions, Windows, Python 3.12).
+MIT, see [LICENSE](LICENSE). On every push GitHub Actions runs the offline tests (Windows, Python 3.12) and
+`docker compose up` from a clean checkout with no `.env`, checking that the main screen and free pages open.

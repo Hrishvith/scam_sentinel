@@ -30,8 +30,12 @@ except ImportError:
     pass
 
 
-def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
-    """Load KEY=VALUE lines from .env into os.environ (real env vars win)."""
+BACKEND = Path(__file__).resolve().parent
+
+
+def _load_dotenv(path: Path = BACKEND.parent / ".env") -> None:
+    """Load KEY=VALUE lines from .env into os.environ (real env vars win). Optional: with no .env file and no
+    GNANI_API_KEY the app still starts, and only the features that call Gnani say "key not set"."""
     if not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -41,7 +45,18 @@ def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
             os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-_load_dotenv()
+_load_dotenv()                      # .env in the project root (next to docker-compose.yml)
+_load_dotenv(BACKEND / ".env")      # or inside backend/
+
+
+def _drop_placeholder_keys() -> None:
+    """A value copied unchanged from .env.example ("your-...") is not a key: treat it as not set."""
+    for name in ("GNANI_API_KEY", "EVON_API_KEY"):
+        if os.environ.get(name, "").strip().lower().startswith("your-"):
+            del os.environ[name]
+
+
+_drop_placeholder_keys()
 
 BASE_URL = os.getenv("GNANI_BASE_URL", "https://api.vachana.ai")
 STT_PATH = "/stt/v3"
@@ -104,10 +119,10 @@ class GnaniClient:
                  budget: Budget | None = None, offline: bool = False):
         self.api_key = api_key or os.getenv("GNANI_API_KEY") or ("offline" if offline else None)
         if not self.api_key:                    # offline mode only reads the cache, so it needs no key
-            raise GnaniError("No API key. Set GNANI_API_KEY or paste it in the sidebar.")
+            raise GnaniError("Gnani API key not set. Add GNANI_API_KEY to .env, or paste it in the sidebar.")
         self.timeout, self.max_retries, self.backoff = timeout, max_retries, backoff
         self.use_cache = use_cache
-        self.cache_dir = Path(cache_dir or os.getenv("GNANI_CACHE_DIR", ".cache"))
+        self.cache_dir = Path(cache_dir or os.getenv("GNANI_CACHE_DIR") or BACKEND / ".cache")
         self._session = requests.Session()
         self.stats = {"stt_calls": 0, "tts_calls": 0, "cache_hits": 0}
         self.budget = budget or Budget()

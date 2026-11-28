@@ -5,7 +5,7 @@ Scam Sentinel's real warning cuts in and the person hangs up.
   V  the person called   v2.5 Saanvi (kn) / Nalini (hi) / Kaveri (en)
   W  Scam Sentinel       the same spoken warning the protected phone plays, for the level the detector reaches
 
-Every line is synthesized ONCE and saved as web/audio/scenes/<id>-<lang>-<n>.mp3; the page plays the saved
+Every line is synthesized ONCE and saved as frontend/audio/scenes/<id>-<lang>-<n>.mp3; the page plays the saved
 files, so listening costs nothing. Lines already made (or already in the Gnani cache) are free.
 
   python make_scene_audio.py                 # dry run: what is missing and what it would cost
@@ -28,8 +28,8 @@ from gnani_client import BudgetExceeded, CacheMiss, GnaniClient, GnaniError
 from pipeline import ALERT_VOICES
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "web" / "scams.json"
-OUT = HERE / "web" / "audio" / "scenes"
+DATA = HERE.parent / "frontend" / "scams.json"
+OUT = HERE.parent / "frontend" / "audio" / "scenes"
 LANG_CODES = {"kn": "kn-IN", "hi": "hi-IN", "en": "en-IN"}
 VOICES = {"S": {"kn": "Kavin", "hi": "Deepak", "en": "Pranav"}, "V": {"kn": "Saanvi", "hi": "Nalini", "en": "Kaveri"}}
 

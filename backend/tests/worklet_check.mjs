@@ -1,10 +1,10 @@
-// Runs web/pcm-worklet.js outside a browser with minimal stand-ins, and checks the audio maths.
+// Runs frontend/pcm-worklet.js outside a browser with minimal stand-ins, and checks the audio maths.
 import { readFileSync } from "node:fs";
 const procs = {};
 globalThis.sampleRate = Number(process.argv[2] || 48000);
 globalThis.AudioWorkletProcessor = class { constructor() { this.port = { posted: [], postMessage(m) { this.posted.push(m); }, onmessage: null }; } };
 globalThis.registerProcessor = (name, cls) => { procs[name] = cls; };
-new Function(readFileSync(new URL("../web/pcm-worklet.js", import.meta.url), "utf8"))();
+new Function(readFileSync(new URL("../../frontend/pcm-worklet.js", import.meta.url), "utf8"))();
 
 const SR = globalThis.sampleRate, HZ = 440, SECONDS = 1;
 const cap = new procs.capture();

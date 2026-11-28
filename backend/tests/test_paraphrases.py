@@ -90,7 +90,7 @@ def test_the_reworded_otp_request_is_named_as_one():
 def _guide_lines():
     """The lines docs/real_voice_guide.md asks real speakers of each language to read aloud."""
     from pathlib import Path
-    text = (Path(__file__).resolve().parents[1] / "docs" / "real_voice_guide.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[2] / "docs" / "real_voice_guide.md").read_text(encoding="utf-8")
     return dict(re.findall(r"- \*\*([A-Z]{2}-[SC]\d) \([^)]*\):\*\* (.+)", text))
 
 

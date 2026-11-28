@@ -1,0 +1,20 @@
+# docker compose up   ->   open http://localhost:8765
+#
+# No key is needed to start: Practice, Real scams and the family alarm demo work, and live listening shows
+# "Gnani key not set". For live calls, copy .env.example to .env and set GNANI_API_KEY, then run it again.
+# (Compose reads .env from this folder only to fill in the ${...} values below; the file is optional.)
+services:
+  web:
+    build: .
+    image: scam-sentinel
+    ports:
+      - "8765:8765"
+    environment:
+      GNANI_API_KEY: ${GNANI_API_KEY:-}
+      SENTINEL_KEY: ${SENTINEL_KEY:-}
+      PUBLIC_LIVE_CREDITS: ${PUBLIC_LIVE_CREDITS:-0}
+      PUBLIC_LIVE_SECONDS: ${PUBLIC_LIVE_SECONDS:-120}
+      EVON_BASE_URL: ${EVON_BASE_URL:-}
+      EVON_MODEL: ${EVON_MODEL:-gnani-evon-v3.3}
+      EVON_API_KEY: ${EVON_API_KEY:-}
+    restart: unless-stopped

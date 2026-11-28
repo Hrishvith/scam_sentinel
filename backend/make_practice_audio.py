@@ -1,6 +1,6 @@
 """Spoken "why that was wrong" for the Practice quiz, in Gnani Timbre voices (Kannada, Hindi, English).
 
-When someone answers a quiz line wrongly, the page plays web/audio/practice/<id>-<lang>.mp3: "That's not right.
+When someone answers a quiz line wrongly, the page plays frontend/audio/practice/<id>-<lang>.mp3: "That's not right.
 This was a scam call / a normal call", then why. Each one is synthesized ONCE and saved, so playing it costs
 nothing. Existing files are skipped, and the Gnani client also caches by content, so a rerun is free.
 
@@ -22,8 +22,8 @@ from gnani_client import GnaniClient
 from pipeline import speak_alert
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "web" / "practice.json"
-OUT = HERE / "web" / "audio" / "practice"
+DATA = HERE.parent / "frontend" / "practice.json"
+OUT = HERE.parent / "frontend" / "audio" / "practice"
 LANG_CODES = {"kn": "kn-IN", "hi": "hi-IN", "en": "en-IN"}
 # REVIEW kn/hi with native speakers
 OPENING = {

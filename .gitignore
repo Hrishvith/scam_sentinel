@@ -6,14 +6,14 @@ usage_ledger.jsonl
 __pycache__/
 *.pyc
 .pytest_cache/
-data/live_sessions/
+backend/data/live_sessions/
 voice/
 
 # Android build output and machine paths
-android/**/build/
-android/**/.gradle/
-android/**/local.properties
-web/download/*.apk
+frontend/android/**/build/
+frontend/android/**/.gradle/
+frontend/android/**/local.properties
+frontend/download/*.apk
 
 # video build files (the finished video is saved on the Desktop)
 video/build/

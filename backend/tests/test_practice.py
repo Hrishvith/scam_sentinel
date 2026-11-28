@@ -9,7 +9,7 @@ from detector import detect_rules
 from tactics import SCAM_TYPES
 from test_phone_relay import KEY, run
 
-ITEMS = json.loads((Path(__file__).resolve().parents[1] / "web" / "practice.json").read_text(encoding="utf-8"))["items"]
+ITEMS = json.loads((Path(__file__).resolve().parents[2] / "frontend" / "practice.json").read_text(encoding="utf-8"))["items"]
 
 
 @pytest.mark.parametrize("item", ITEMS, ids=lambda i: i["en"][:30])

@@ -8,7 +8,7 @@ import pytest
 from detector import detect_rules
 from test_phone_relay import KEY, run
 
-DATA = json.loads((Path(__file__).resolve().parents[1] / "web" / "scams.json").read_text(encoding="utf-8"))
+DATA = json.loads((Path(__file__).resolve().parents[2] / "frontend" / "scams.json").read_text(encoding="utf-8"))
 LANGS = ("en", "kn", "hi")
 NAMED = {"electricity": "remote_access"}          # page topics that are not a detector scam type of their own
 

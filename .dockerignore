@@ -1,0 +1,18 @@
+# Keep keys, local data and big build files out of the image
+.env
+.git
+.github
+.venv
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+backend/.cache
+backend/demo_calls
+backend/voice
+backend/usage_ledger.jsonl
+backend/data/live_sessions
+backend/tests
+frontend/android
+frontend/download/*.apk
+docs
+video

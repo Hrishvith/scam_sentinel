@@ -108,7 +108,7 @@ unclear, now changed."
 Give a Kannada speaker and a Hindi speaker their half of [`review_checklist.md`](review_checklist.md) (English
 text can be checked by anyone fluent). It lists every word the app says, shows or listens for. They tick lines
 that are fine and write better wording next to the rest; the corrections go into `alerts.py`, `tactics.py`,
-`web/practice.json` and `web/scams.json`. Then run `python make_review_checklist.py`. For a spoken line that
-changed, delete its old sound file first (for example `web/audio/practice/<id>-kn.mp3` or
-`web/audio/scams/<id>-hi.mp3`), because the audio scripts skip lines that already have one, then run
+`frontend/practice.json` and `frontend/scams.json`. Then run `python backend/make_review_checklist.py`. For a spoken line that
+changed, delete its old sound file first (for example `frontend/audio/practice/<id>-kn.mp3` or
+`frontend/audio/scams/<id>-hi.mp3`), because the audio scripts skip lines that already have one, then run
 `python make_practice_audio.py --yes` or `python make_scam_audio.py --yes`.

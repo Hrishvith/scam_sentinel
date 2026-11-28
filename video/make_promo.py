@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "backend"))
 
 CLIPS = Path(r"C:\Users\Welcome\Desktop\vid")
 OUT = Path(r"C:\Users\Welcome\Desktop\Scam Sentinel - 60s demo.mp4")
@@ -123,7 +123,7 @@ def background() -> Image.Image:
 
 
 def header(img: Image.Image) -> None:
-    logo = Image.open(ROOT / "web/icons/icon-192.png").convert("RGBA").resize((52, 52))
+    logo = Image.open(ROOT / "frontend/icons/icon-192.png").convert("RGBA").resize((52, 52))
     img.paste(logo, (64, 44), logo)
     ImageDraw.Draw(img).text((130, 46), "Scam Sentinel", font=font(34, "sb"), fill=WHITE)
 
@@ -207,7 +207,7 @@ def scene_image(s: Scene) -> tuple[Image.Image, Image.Image | None]:
         subtitle(d, s.subtitle or s.narration, center=True)
         return img, None
     if s.kind == "end":
-        logo = Image.open(ROOT / "web/icons/icon-192.png").convert("RGBA").resize((120, 120))
+        logo = Image.open(ROOT / "frontend/icons/icon-192.png").convert("RGBA").resize((120, 120))
         img.paste(logo, ((W - 120) // 2, 120), logo)
         rich(d, (0, 260), "*Scam Sentinel*", font(110, "b"), center=True)
         steps = [("1", "Listen", "to the call, live"), ("2", "Warn", "during the call"), ("3", "Learn", "real scams"), ("4", "Help", "one tap · 1930")]
