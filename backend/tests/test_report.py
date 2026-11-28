@@ -91,6 +91,24 @@ def test_kannada_conversation_end_to_end():
     assert "in my own words, Kannada" in out["complaint"]
 
 
+@pytest.mark.parametrize("text, lang", [
+    ("ನಿನ್ನೆ ಸಂಜೆ ಪೊಲೀಸರೆಂದು ಕರೆ ಮಾಡಿದರು, ಫೋನ್ ಪೇ ಮೂಲಕ ₹5,000 ಕಳುಹಿಸಿದೆ", "kn"),   # inflected: ಪೊಲೀಸರೆಂದು
+    ("ಪೊಲೀಸರು ಕರೆ ಮಾಡಿ ಹಣ ಕಳುಹಿಸಿ ಎಂದರು", "kn"),
+    ("पुलिस बनकर कॉल किया, पैसे भेजो बोला", "hi"),
+    ("someone from the police said send 5000 rupees", "en"),
+])
+def test_police_asking_for_money_is_named_fake_police(text, lang):
+    out = r.step(None, text, "what", f"{lang}-IN")
+    assert out["report"]["scam_type"] == "digital_arrest"
+    assert out["summary"][0]["value"] == {"kn": "ನಕಲಿ ಪೊಲೀಸ್ / ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್", "hi": "नकली पुलिस / डिजिटल अरेस्ट",
+                                          "en": "Fake police / digital arrest"}[lang]
+
+
+def test_real_police_safety_advice_is_still_quiet():
+    from detector import detect_rules
+    assert detect_rules("ಪೊಲೀಸರು ಹೇಳಿದ್ದಾರೆ ಯಾರಿಗೂ ಒಟಿಪಿ ಹೇಳಬೇಡಿ").level == "low"
+
+
 def test_hindi_no_money_lost_skips_the_payment_question():
     out = r.step({"what": "x", "phone": "9845012345"}, "नहीं, पैसे नहीं गए", "amount", "hi-IN")
     assert out["report"]["amount"] == 0 and out["next"] == "when"

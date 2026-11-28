@@ -16,7 +16,7 @@ TACTICS: dict[str, dict] = {
         "labels": {"kn": "ಪೊಲೀಸ್ ಅಥವಾ ಅಧಿಕಾರಿಯಂತೆ ನಟನೆ", "hi": "पुलिस या अफ़सर बनकर बात करना",
                    "en": "pretending to be police or an official"},
         # Courier companies are NOT authority (real delivery calls are common); they are under "lure".
-        "keywords": ["ಪೊಲೀಸ್", "ಸಿಬಿಐ", "ಸಿ ಬಿ ಐ", "ಕಸ್ಟಮ್ಸ್", "ಟ್ರಾಯ್", "ಆರ್ಬಿಐ", "ಆರ್ ಬಿ ಐ", "ಸೈಬರ್ ಕ್ರೈಮ್", "ಸೈಬರ್ ಕ್ರೈಂ",
+        "keywords": ["ಪೊಲೀಸ್", "ಪೊಲೀಸರ", "ಸಿಬಿಐ", "ಸಿ ಬಿ ಐ", "ಕಸ್ಟಮ್ಸ್", "ಟ್ರಾಯ್", "ಆರ್ಬಿಐ", "ಆರ್ ಬಿ ಐ", "ಸೈಬರ್ ಕ್ರೈಮ್", "ಸೈಬರ್ ಕ್ರೈಂ",
                      "ಇನ್ಸ್ಪೆಕ್ಟರ್", "ಆದಾಯ ತೆರಿಗೆ",
                      "पुलिस", "सीबीआई", "सी बी आई", "re:कस्टम(?!\\s?र)", "ट्राई", "आरबीआई", "आर बी आई", "साइबर क्राइम",
                      # (कस्टम = customs, but not inside कस्टमर = customer)
@@ -275,9 +275,9 @@ SCAM_TYPES: dict[str, dict] = {
     "digital_arrest": {
         "labels": {"kn": "ನಕಲಿ ಪೊಲೀಸ್ / ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್", "hi": "नकली पुलिस / डिजिटल अरेस्ट",
                    "en": "Fake police / digital arrest"},
-        "needs": {"threat"},
+        "needs": {"threat", "payment"},  # a police threat, or "police" asking for money
         "all": {"authority"},
-        "evidence": set(),        # filled below: every threat keyword except the cut-off ones
+        "evidence": set(),        # filled below: every threat keyword except the cut-off ones, and the police words
     },
     "job_investment": {
         "labels": {"kn": "ನಕಲಿ ಕೆಲಸ / ಸಾಲ / ಹೂಡಿಕೆ", "hi": "नकली नौकरी / लोन / निवेश", "en": "Fake job / loan / investment"},
@@ -321,7 +321,12 @@ _CUTOFF = {kw for kw in TACTICS["threat"]["keywords"]
                                     "सिम", "बिजली", "कनेक्शन", "खाता", "अकाउंट", "बंद", "ब्लॉक", "कट",
                                     "ಸಿಮ್", "ಕರೆಂಟ್", "ಕನೆಕ್ಷನ್", "ಖಾತೆ", "ಬ್ಲಾಕ್", "ಕಾರ್ಡ್"))}
 SCAM_TYPES["cutoff"]["evidence"] = _CUTOFF
-SCAM_TYPES["digital_arrest"]["evidence"] = set(TACTICS["threat"]["keywords"]) - _CUTOFF
+# Someone claiming to be police / CBI / cyber crime who asks for money is a fake-police scam even before any threat
+POLICE_WORDS = {"ಪೊಲೀಸ್", "ಪೊಲೀಸರ", "ಸಿಬಿಐ", "ಸಿ ಬಿ ಐ", "ಸೈಬರ್ ಕ್ರೈಮ್", "ಸೈಬರ್ ಕ್ರೈಂ", "ಇನ್ಸ್ಪೆಕ್ಟರ್", "ನಾರ್ಕೋಟಿಕ್ಸ್",
+                "पुलिस", "सीबीआई", "सी बी आई", "साइबर क्राइम", "इंस्पेक्टर", "नारकोटिक्स",
+                "police", "cbi", "c b i", "cyber crime", "cybercrime", "inspector", "narcotics", "enforcement directorate"}
+assert POLICE_WORDS <= set(TACTICS["authority"]["keywords"])
+SCAM_TYPES["digital_arrest"]["evidence"] = (set(TACTICS["threat"]["keywords"]) - _CUTOFF) | POLICE_WORDS
 
 SUSPICIOUS = {"kn": "ಅನುಮಾನಾಸ್ಪದ ಕರೆ", "hi": "संदिग्ध कॉल", "en": "Suspicious call"}
 

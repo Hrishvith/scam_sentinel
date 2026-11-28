@@ -56,7 +56,7 @@ think in their own language, are the least likely to read a warning on a screen 
 - **Noise benchmark** (20 scripts × 3 noise levels, full app path): scams flagged 8/8, 8/8 and 7/8 at 47, 13 and
   5 dB SNR; normal calls with a false alert 0/12 at every level.
 - **Wider phrasing check:** 137 scam lines and 115 everyday or caution lines across the three languages, all
-  flagged or quiet as they should be. 648 offline tests run on every push.
+  flagged or quiet as they should be. 653 offline tests run on every push.
 
 ## What it depends on (third-party), with cost and availability risks
 | Dependency | Used for | Cost (measured) | Risk and fallback |

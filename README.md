@@ -203,7 +203,7 @@ in the log (`docker compose logs`). Every environment variable is listed in [`.e
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run.ps1          # the website on http://localhost:8765
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -App     # the Streamlit laptop app on http://localhost:8501
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test    # 648 offline tests, no key, no credits
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test    # 653 offline tests, no key, no credits
 ```
 
 The first run creates `.venv` and installs `backend/requirements.txt`. The Streamlit app has three tabs:
@@ -269,7 +269,7 @@ Scam_senti/
 ├── phone_relay.py, requirements-server.txt   pointers into backend/ for hosts set up before this layout
 ├── backend/                         Python: server, speech, detector, tests
 │   ├── phone_relay.py               the website server (serves frontend/)
-│   ├── tests/                       648 offline tests
+│   ├── tests/                       653 offline tests
 │   └── ...
 ├── frontend/                        what the user sees and hears
 │   ├── *.html, common.js, theme.css, pcm-worklet.js
