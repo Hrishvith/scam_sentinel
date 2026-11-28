@@ -76,8 +76,17 @@ think in their own language, are the least likely to read a warning on a screen 
 4. **Free for individuals**, always: Practice, Real scams and the family alarm. Paid by partners.
 
 ## Built with Wispr Flow
-[Describe honestly how you used Wispr Flow, e.g. which prompts, specs, README sections or pitch text you
-dictated.]
+I used the Wispr Flow app to write by speaking instead of typing, in English:
+
+- **Round 1:** I dictated my Idea, Prompt and Impact answers on the hackathon site.
+- **Round 2 writing:** I dictated the README and submission wording and the pitch deck text, then edited.
+
+What it changed: the words came out the way I would explain the problem to a person, not the way I would
+type it, which suits a product whose users will never read a screen during a call. It fits what Scam Sentinel
+itself is about: people in India talk more naturally than they type.
+
+What Wispr Flow is not: it is not part of the running app. Scam Sentinel listens and speaks through Gnani
+(Prisma speech-to-text, Timbre text-to-speech), listed under "What it depends on".
 
 ## Contribution
 [Solo: "Built by Hrishvith, solo: design, implementation, testing, benchmark and demo."]
