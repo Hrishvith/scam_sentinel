@@ -1,0 +1,2 @@
+# Kept for hosts set up before the backend/ folder existed (e.g. Render's "pip install -r requirements-server.txt").
+-r backend/requirements-server.txt

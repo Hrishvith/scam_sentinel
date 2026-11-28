@@ -266,6 +266,7 @@ Scam_senti/
 ├── .env.example                     every environment variable, with placeholders
 ├── run.ps1                          Windows start without Docker
 ├── render.yaml                      hosting (Render)
+├── phone_relay.py, requirements-server.txt   pointers into backend/ for hosts set up before this layout
 ├── backend/                         Python: server, speech, detector, tests
 │   ├── phone_relay.py               the website server (serves frontend/)
 │   ├── tests/                       648 offline tests
