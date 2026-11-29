@@ -200,6 +200,24 @@ For live calls: copy `.env.example` to `.env`, set `GNANI_API_KEY` (from app.gna
 Text-to-Speech access) and run `docker compose up` again. The private call links (with `?key=`) are printed
 in the log (`docker compose logs`). Every environment variable is listed in [`.env.example`](.env.example).
 
+### Environment variables and API keys
+
+**None is needed to start.** Only one is an API key, and it is optional. Never commit a real key: `.env` is gitignored.
+
+| Variable | Needed? | What it is |
+|---|---|---|
+| `GNANI_API_KEY` | **API key, optional** | Gnani key (app.gnani.ai, Speech-to-Text + Text-to-Speech). Turns on live listening and spoken answers in Report a scam. Without it: "Gnani key not set". |
+| `GNANI_BASE_URL`, `GNANI_STT_WS_URL` | optional | Gnani endpoints (defaults: `https://api.vachana.ai`, `wss://api.vachana.ai/stt/v3/stream`) |
+| `GNANI_CACHE_DIR`, `GNANI_RATES`, `GNANI_LEDGER` | optional | Where API results are cached, the credit rates, and the local usage log (defaults inside `backend/`) |
+| `GNANI_CALIBRATION` | leave unset | Set only by `calibrate.py` |
+| `SENTINEL_KEY` | optional | Key for the private call links (`?key=...`); random at each start if unset |
+| `PUBLIC_LIVE_CREDITS`, `PUBLIC_LIVE_SECONDS` | optional | Daily credits (0 = off) and session length for the public no-link speakerphone demo |
+| `REPORT_DAILY_SECONDS` | optional | Seconds of speech per day for Report a scam by voice (default 900; typing is free) |
+| `HOST`, `PORT` | optional | Address and port (Docker sets `HOST=0.0.0.0`; hosts like Render set `PORT`) |
+| `RENDER`, `RENDER_EXTERNAL_URL` | set by Render | Hosting only |
+| `CLOUDFLARED` | optional | Path to cloudflared, only for `--tunnel` on a laptop |
+| `EVON_BASE_URL`, `EVON_MODEL`, `EVON_API_KEY` | optional | Evon second opinion behind an OpenAI-compatible server; `EVON_API_KEY` only if that server needs one |
+
 ### Without Docker (Windows, Python 3.12)
 
 ```powershell
