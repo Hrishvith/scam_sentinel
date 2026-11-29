@@ -79,18 +79,20 @@ think in their own language, are the least likely to read a warning on a screen 
    already carries the audio, which removes the second-device step); B2B pricing per protected user.
 4. **Free for individuals**, always: Practice, Real scams and the family alarm. Paid by partners.
 
-## Built with Wispr Flow
-I used the Wispr Flow app to write by speaking instead of typing, in English:
+## Wispr Flow: how I used it, and why the app runs on Gnani
+**Planned in Round 1:** the app's speech-to-text was going to be Wispr Flow. **What changed:** I could not get a
+Wispr Flow API key, which the app would need to call Wispr's speech-to-text from its own server. So the running
+app uses **Gnani**: Prisma for speech-to-text and Timbre for the spoken warnings. Gnani also covers Kannada and
+gives the app a voice to answer with, which the product needs (voice in, voice out). Gnani's cost and risks are
+under "What it depends on".
+
+**Where I used Wispr Flow:** as my way of working, speaking instead of typing (in English):
 
 - **Round 1:** I dictated my Idea, Prompt and Impact answers on the hackathon site.
-- **Round 2 writing:** I dictated the README and submission wording and the pitch deck text, then edited.
+- **Round 2:** I dictated the wording of the README, the submission text and the pitch deck, then edited it.
 
-What it changed: the words came out the way I would explain the problem to a person, not the way I would
-type it, which suits a product whose users will never read a screen during a call. It fits what Scam Sentinel
-itself is about: people in India talk more naturally than they type.
-
-What Wispr Flow is not: it is not part of the running app. Scam Sentinel listens and speaks through Gnani
-(Prisma speech-to-text, Timbre text-to-speech), listed under "What it depends on".
+If a Wispr Flow API key becomes available, the speech-to-text step can be switched to it: the detector,
+warnings and pages do not depend on which speech-to-text service is used.
 
 ## Contribution
 [Solo: "Built by Hrishvith, solo: design, implementation, testing, benchmark and demo."]
@@ -98,6 +100,6 @@ What Wispr Flow is not: it is not part of the running app. Scam Sentinel listens
 ## Links
 - Code (public): https://github.com/Hrishvith/scam_sentinel
 - Run it: `docker compose up`, then http://localhost:8765 (no key needed to start)
-- YouTube demo (≤ 3:00, unlisted or public): [YouTube link — not Google Drive or Vimeo]
-- Pitch deck (PDF, ≤ 30 pages, ≤ 10 MB, text not images): [upload]
+- YouTube demo (2:20): https://youtu.be/jvqSjeZGwu8
+- Pitch deck: `Solution_pitch_updated.pdf` (3 pages, text, not images), uploaded with the submission
 - Live link (optional): https://scam-sentinel-npzc.onrender.com

@@ -13,7 +13,9 @@ false alarms; that bug is fixed).
 
 Built on **Gnani AI**: Prisma speech-to-text (REST and realtime) to listen, Timbre text-to-speech to warn.
 Voice-first: the input is the call itself, spoken; the warnings come back spoken, so nothing has to be typed or read.
-Built for Scaler × Wispr Flow "India Runs on Voice", theme **Everyday access for all**.
+Built for Scaler × Wispr Flow "India Runs on Voice", theme **Everyday access for all**. Round 1 planned Wispr Flow
+speech-to-text, but a Wispr Flow API key was not available, so the app runs on Gnani; Wispr Flow was used to write
+the Round 1 answers and the Round 2 docs and pitch by voice (see [`docs/submission.md`](docs/submission.md)).
 
 **Try it in one command (no key needed):**
 
@@ -25,7 +27,7 @@ Then open **http://localhost:8765**. Practice, Real scams, Report a scam (typed)
 listening shows "Gnani key not set" until you add `GNANI_API_KEY` to `.env` (see [Run it](#run-it)).
 
 **Live demo:** https://scam-sentinel-npzc.onrender.com (the first load can take about a minute on free hosting) ·
-**Video walkthrough:** https://drive.google.com/file/d/1nHNSRK4nCbpDRNfD_43L-jv-EDohMsq5/view
+**Demo video:** https://youtu.be/jvqSjeZGwu8
 
 > ⚠️ **Decision aid, not a guarantee.** If a call feels wrong, hang up and call India's national cyber
 > crime helpline **1930**, or report at **cybercrime.gov.in**.
